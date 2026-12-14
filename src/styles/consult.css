@@ -153,42 +153,298 @@
   color: var(--brand-text-soft, #53677b);
 }
 
-/* ---------- Painel ---------- */
-.cs-agenda-day {
-  margin: 18px 0 8px;
-  font-size: 0.98rem;
+/* ---------- Calendário do mês ---------- */
+.cs-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.cs-cal-head strong::first-letter {
+  text-transform: uppercase;
+}
+
+.cs-cal-head strong {
+  display: block;
+}
+
+.cs-cal-head button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #cdd7e1;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-navy, #071426);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cs-cal-head button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cs-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cs-cal-week {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--brand-text-soft, #53677b);
+}
+
+.cs-cal-day {
+  display: grid;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 2px;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  border: 1px solid #e2e8ef;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-text, #0b1b2d);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cs-cal-day:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: #8a99a8;
+  font-weight: 500;
+  cursor: default;
+}
+
+.cs-cal-day.is-past {
+  color: #8a99a8;
+}
+
+.cs-cal-day.is-today span {
+  text-decoration: underline;
+  text-decoration-color: var(--brand-red, #d6152d);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.cs-cal-day.is-available {
+  border-color: var(--brand-navy, #071426);
+}
+
+.cs-cal-day.is-available small {
+  font-size: 0.68rem;
+  line-height: 1;
+  color: var(--brand-red, #d6152d);
+}
+
+.cs-cal-day.is-selected {
+  border-color: var(--brand-navy, #071426);
+  background: var(--brand-navy, #071426);
+  color: #fff;
+}
+
+.cs-cal-day.is-selected small {
+  color: #fff;
+}
+
+.cs-cal-day:focus-visible,
+.cs-cal-head button:focus-visible,
+.cs-chip button:focus-visible,
+.cs-next button:focus-visible {
+  outline: 2px solid var(--brand-red, #d6152d);
+  outline-offset: 2px;
+}
+
+/* três marcas do dia no painel: manhã, tarde, noite */
+.cs-marks {
+  display: flex;
+  gap: 3px;
+}
+
+.cs-marks b,
+.cs-legend b {
+  display: inline-block;
+  width: 9px;
+  height: 6px;
+  border-radius: 2px;
+  background: #dfe5ec;
+}
+
+.cs-marks b.is-open,
+.cs-legend b.is-open {
+  background: #1f9d63;
+}
+
+.cs-marks b.is-booked,
+.cs-legend b.is-booked {
+  background: var(--brand-red, #d6152d);
+}
+
+.cs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: #5d7085;
+}
+
+.cs-period h4,
+.cs-period h5 {
+  margin: 12px 0 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-text-soft, #53677b);
 }
 
 /* datas começam em minúscula ("quarta-feira, 16 de dezembro"): só a primeira letra sobe */
 .cs-booking h2::first-letter,
 .cs-confirm p::first-letter,
 .cs-day h3::first-letter,
-.cs-agenda-day::first-letter {
+.cs-day-panel h4::first-letter,
+.cs-next strong::first-letter {
   text-transform: uppercase;
 }
 
-.cs-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 12px 0;
-  border-top: 1px solid #e2e8ef;
+/* ---------- Painel ---------- */
+.cs-agenda {
+  display: grid;
+  gap: 24px;
+  align-items: start;
 }
 
-.cs-row > div:first-child {
-  min-width: 108px;
+@media (min-width: 1100px) {
+  .cs-agenda {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.cs-day-panel h4 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.cs-day-panel .cs-period {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8ef;
+}
+
+.cs-day-panel .cs-period p {
+  margin: 0 0 8px;
+}
+
+.cs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 4px 0 14px;
+  border: 1px solid #1f9d63;
+  border-radius: 10px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.cs-row-who {
-  flex: 1 1 240px;
-  display: grid;
-  gap: 2px;
+.cs-chip:not(:has(button)) {
+  padding-right: 14px;
 }
 
-.cs-row-who small {
+.cs-chip button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: #5d7085;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.cs-chip button:hover {
+  background: #fdecee;
+  color: var(--brand-red, #d6152d);
+}
+
+.cs-booked {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecee;
+}
+
+.cs-booked small {
+  color: #53677b;
+  overflow-wrap: anywhere;
+}
+
+.cs-period-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cs-period-add form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-period-add .fa-input {
+  width: 118px;
+}
+
+.cs-next {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-next button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid #e2e8ef;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cs-next strong {
+  display: inline-block;
+}
+
+.cs-fold summary {
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.cs-fold[open] summary {
+  margin-bottom: 14px;
 }

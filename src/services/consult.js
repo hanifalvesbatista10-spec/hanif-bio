@@ -9,26 +9,9 @@ const format = (options) => (iso) => new Intl.DateTimeFormat("pt-BR", { timeZone
 
 export const dayLabel = format({ weekday: "long", day: "2-digit", month: "long" });
 export const timeLabel = format({ hour: "2-digit", minute: "2-digit" });
-export const dayKey = format({ year: "numeric", month: "2-digit", day: "2-digit" });
 export const fullLabel = (iso) => `${dayLabel(iso)}, ${timeLabel(iso)}`;
 
 export const endTime = (iso, minutes) => timeLabel(new Date(new Date(iso).getTime() + minutes * 60 * 1000).toISOString());
-
-// [{ key, label, items: [...] }] na ordem em que os itens chegam
-export function groupByDay(items, getDate = (item) => item.starts_at) {
-  const groups = [];
-  items.forEach((item) => {
-    const iso = getDate(item);
-    const key = dayKey(iso);
-    let group = groups.find((entry) => entry.key === key);
-    if (!group) {
-      group = { key, label: dayLabel(iso), items: [] };
-      groups.push(group);
-    }
-    group.items.push(item);
-  });
-  return groups;
-}
 
 // Data e hora escolhidas no painel, sempre no horário de Brasília (o Brasil não tem horário de verão desde 2019).
 export const brazilDate = (date, time) => new Date(`${date}T${time}:00-03:00`);
@@ -48,6 +31,38 @@ export function buildSlots({ from, to, weekdays, start, end, minutes, gap = 0 })
   }
   return slots;
 }
+
+// ---------- Calendário do mês e períodos do dia ----------
+export const PERIODS = [
+  { key: "manha", label: "Manhã" },
+  { key: "tarde", label: "Tarde" },
+  { key: "noite", label: "Noite" },
+];
+
+// "2026-12-16" no horário de Brasília
+export const isoDay = (date) => new Intl.DateTimeFormat("en-CA", { timeZone: CONSULT_TZ }).format(new Date(date));
+
+// manhã até 11:59, tarde até 17:59, noite a partir das 18:00
+export function periodOf(iso) {
+  const hour = Number(timeLabel(iso).slice(0, 2));
+  return hour < 12 ? "manha" : hour < 18 ? "tarde" : "noite";
+}
+
+// month = "2026-12". Semanas de segunda a domingo; null = espaço antes do dia 1.
+export function monthCells(month) {
+  const first = new Date(`${month}-01T12:00:00Z`);
+  const total = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const blanks = (first.getUTCDay() + 6) % 7;
+  return [...Array(blanks).fill(null), ...Array.from({ length: total }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`)];
+}
+
+export function shiftMonth(month, delta) {
+  const date = new Date(`${month}-01T12:00:00Z`);
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  return date.toISOString().slice(0, 7);
+}
+
+export const monthTitle = (month) => format({ month: "long", year: "numeric" })(`${month}-15T12:00:00Z`);
 
 const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 

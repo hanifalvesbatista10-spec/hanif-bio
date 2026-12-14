@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import MonthCalendar from "../../components/consult/MonthCalendar";
 import { memberIcons as icons } from "../../components/member/MemberIcons";
-import { calendarUrl, consultAction, endTime, fullLabel, groupByDay, isMissingConsult, timeLabel } from "../../services/consult";
+import { brazilDate, calendarUrl, consultAction, dayLabel, endTime, fullLabel, isMissingConsult, isoDay, periodOf, PERIODS, timeLabel } from "../../services/consult";
 import { supabase } from "../../services/supabase";
 import "../../styles/consult.css";
 
@@ -13,6 +14,8 @@ export default function StudentConsultationPage() {
   const [selected, setSelected] = useState(null); // horário escolhido, aguardando confirmação
   const [topic, setTopic] = useState("");
   const [busy, setBusy] = useState(false);
+  const [month, setMonth] = useState(null); // null = o mês do primeiro dia com vaga
+  const [date, setDate] = useState(null);
 
   const load = useCallback(async () => {
     const { data, error: rpcError } = await supabase.rpc("consult_student_view");
@@ -65,7 +68,14 @@ export default function StudentConsultationPage() {
   const upcoming = mine.filter((item) => item.status === "booked" && new Date(item.starts_at).getTime() + item.duration_minutes * 60000 > now).reverse();
   const past = mine.filter((item) => !upcoming.includes(item));
   const reachedLimit = view ? upcoming.length >= (view.max_open || 1) : false;
-  const days = groupByDay(view?.slots || []);
+  const byDay = {};
+  (view?.slots || []).forEach((slot) => {
+    (byDay[isoDay(slot.starts_at)] ||= []).push(slot);
+  });
+  const days = Object.keys(byDay).sort();
+  const shownMonth = month || (days[0] || isoDay(new Date())).slice(0, 7);
+  // o dia mostrado embaixo é sempre do mês que está na tela
+  const day = byDay[date] && date.startsWith(shownMonth) ? date : days.find((value) => value.startsWith(shownMonth));
 
   return (
     <div className="mb-page is-narrow">
@@ -126,28 +136,59 @@ export default function StudentConsultationPage() {
             <h2 id="cs-free-title">Escolha um horário</h2>
             <p>Marque com pelo menos {view.min_advance_hours} h de antecedência. Cancelamento até {view.cancel_hours} h antes.</p>
           </div>
-          {days.map((day) => (
-            <div className="cs-day" key={day.key}>
-              <h3>{day.label}</h3>
-              <div className="cs-times">
-                {day.items.map((slot) => (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    className={`cs-time${selected?.id === slot.id ? " is-selected" : ""}`}
-                    aria-pressed={selected?.id === slot.id}
-                    onClick={() => {
-                      setSelected(slot);
-                      setError("");
-                      setNotice("");
-                    }}
-                  >
-                    {timeLabel(slot.starts_at)}
-                    <small>{slot.duration_minutes} min</small>
-                  </button>
-                ))}
-              </div>
-              {selected && day.items.some((slot) => slot.id === selected.id) && (
+          <MonthCalendar
+            month={shownMonth}
+            onMonth={setMonth}
+            minMonth={days[0].slice(0, 7)}
+            maxMonth={days[days.length - 1].slice(0, 7)}
+            selected={day}
+            onSelect={(value) => {
+              setDate(value);
+              setSelected(null);
+              setError("");
+              setNotice("");
+            }}
+            day={(value) => {
+              const count = byDay[value]?.length || 0;
+              return {
+                disabled: !count,
+                className: count ? "is-available" : "",
+                label: `${dayLabel(brazilDate(value, "12:00"))}: ${count ? `${count} ${count === 1 ? "horário livre" : "horários livres"}` : "sem vaga"}`,
+                content: count ? <small aria-hidden="true">{count}</small> : null,
+              };
+            }}
+          />
+          {day ? (
+            <div className="cs-day">
+              <h3>{dayLabel(brazilDate(day, "12:00"))}</h3>
+              {PERIODS.map((period) => {
+                const list = byDay[day].filter((slot) => periodOf(slot.starts_at) === period.key);
+                if (!list.length) return null;
+                return (
+                  <div className="cs-period" key={period.key}>
+                    <h4>{period.label}</h4>
+                    <div className="cs-times">
+                      {list.map((slot) => (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          className={`cs-time${selected?.id === slot.id ? " is-selected" : ""}`}
+                          aria-pressed={selected?.id === slot.id}
+                          onClick={() => {
+                            setSelected(slot);
+                            setError("");
+                            setNotice("");
+                          }}
+                        >
+                          {timeLabel(slot.starts_at)}
+                          <small>{slot.duration_minutes} min</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              {selected && byDay[day].some((slot) => slot.id === selected.id) && (
                 <form className="cs-confirm" onSubmit={book}>
                   <p><strong>{fullLabel(selected.starts_at)}</strong>, {selected.duration_minutes} minutos.</p>
                   <label>
@@ -161,7 +202,9 @@ export default function StudentConsultationPage() {
                 </form>
               )}
             </div>
-          ))}
+          ) : (
+            <p className="cs-muted cs-limit">Sem vagas neste mês. Veja o próximo.</p>
+          )}
         </section>
       )}
 
