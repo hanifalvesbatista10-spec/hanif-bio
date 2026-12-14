@@ -4,6 +4,7 @@
 // encontro — a leitura do encontro passa pelo RLS com o token do próprio usuário, então só volta linha para
 // quem tem direito. A sala é criada no Daily no primeiro acesso (privada: sem token ninguém entra).
 import { HttpError, handler, readBody, requireUser, sendJson } from "./_lib/mux.js";
+import { consultAction } from "./_lib/consult.js";
 
 const DAILY = "https://api.daily.co/v1";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -60,11 +61,14 @@ async function ensureRoom(name, expSeconds) {
 
 export default handler(["POST"], async (req, res) => {
   const { user, token } = await requireUser(req);
+  // Agenda de consultoria: usa esta mesma função (o plano da Vercel está no limite de 12)
+  const body = readBody(req);
+  if (String(body.action || "").startsWith("consult-")) return consultAction(res, body, user);
   if (!process.env.DAILY_API_KEY) {
     throw new HttpError(503, "daily_not_configured", "As reuniões ainda não foram configuradas (falta DAILY_API_KEY na Vercel).");
   }
 
-  const meetingId = String(readBody(req).meetingId || "");
+  const meetingId = String(body.meetingId || "");
   if (!UUID.test(meetingId)) throw new HttpError(400, "invalid_meeting", "Encontro inválido.");
 
   const meetings = await sbAsUser(`live_meetings?id=eq.${meetingId}&select=id,title,starts_at,duration_minutes,ended_at`, token);

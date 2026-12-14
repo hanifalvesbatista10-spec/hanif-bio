@@ -2203,3 +2203,39 @@ a.mb-tabs-btn {
   justify-content: space-between;
   gap: 10px 16px;
 }
+
+/* Com cinco itens no menu, abaixo de 1180 px o cabeçalho ficava apertado: sem ícones e mais juntos; abaixo de 900 px,
+   também sem o nome ao lado do logo. */
+.mb-nav-link {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) and (max-width: 1180px) {
+  .mb-nav {
+    gap: 0;
+  }
+
+  .mb-nav-link {
+    padding: 0 9px;
+    font-size: 0.86rem;
+  }
+
+  .mb-nav-link svg {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 900px) {
+  .mb-nav {
+    margin-left: 0;
+  }
+
+  .mb-nav-link {
+    padding: 0 6px;
+    font-size: 0.82rem;
+  }
+
+  .mb-brand-text {
+    display: none;
+  }
+}

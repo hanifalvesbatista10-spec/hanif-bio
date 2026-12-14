@@ -20,6 +20,12 @@ export const memberIcons = {
       <path d="m9 13.6-1.4 6.4L12 17.8l4.4 2.2-1.4-6.4" />
     </Icon>
   ),
+  calendar: (
+    <Icon>
+      <rect x="4" y="5" width="16" height="16" rx="2" />
+      <path d="M8 3v4M16 3v4M4 10h16M9 14h2M13 14h2M9 17.5h2" />
+    </Icon>
+  ),
   activities: (
     <Icon>
       <rect x="5" y="4" width="14" height="17" rx="2" />

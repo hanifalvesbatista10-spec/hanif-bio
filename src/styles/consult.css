@@ -1,0 +1,194 @@
+/* Consultoria: telas do aluno (.cs-*) e acréscimos do painel. As classes mb-* e fa-* vêm das folhas já existentes. */
+
+.cs-booking {
+  border-left: 0;
+  border-top: 3px solid var(--brand-red, #d6152d);
+}
+
+.cs-booking h2 {
+  margin: 6px 0 4px;
+  font-size: 1.3rem;
+}
+
+.cs-booking p {
+  margin: 0;
+  color: var(--brand-text-soft, #53677b);
+}
+
+.cs-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-red, #d6152d);
+}
+
+.cs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cs-muted {
+  color: var(--brand-text-soft, #53677b);
+  font-size: 0.88rem;
+}
+
+.cs-limit {
+  margin: 16px 2px;
+}
+
+.cs-day {
+  padding-block: 14px;
+  border-top: 1px solid var(--brand-border, #e4e9ee);
+}
+
+.cs-day h3 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.cs-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cs-time {
+  display: grid;
+  min-width: 84px;
+  min-height: 52px;
+  padding: 6px 14px;
+  place-items: center;
+  border: 1px solid #cdd7e1;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-text, #0b1b2d);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cs-time small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--brand-text-soft, #53677b);
+}
+
+.cs-time:hover {
+  border-color: var(--brand-navy, #071426);
+}
+
+.cs-time.is-selected {
+  border-color: var(--brand-navy, #071426);
+  background: var(--brand-navy, #071426);
+  color: #fff;
+}
+
+.cs-time.is-selected small {
+  color: #c3d0dc;
+}
+
+.cs-time:focus-visible {
+  outline: 2px solid var(--brand-red, #d6152d);
+  outline-offset: 2px;
+}
+
+.cs-confirm {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--brand-surface-muted, #f4f7fa);
+}
+
+.cs-confirm p {
+  margin: 0 0 12px;
+}
+
+.cs-confirm label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.cs-confirm textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cdd7e1;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.cs-history {
+  margin-top: 18px;
+}
+
+.cs-history summary {
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.cs-history ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--brand-border, #e4e9ee);
+}
+
+.cs-history small {
+  color: var(--brand-text-soft, #53677b);
+}
+
+/* ---------- Painel ---------- */
+.cs-agenda-day {
+  margin: 18px 0 8px;
+  font-size: 0.98rem;
+}
+
+/* datas começam em minúscula ("quarta-feira, 16 de dezembro"): só a primeira letra sobe */
+.cs-booking h2::first-letter,
+.cs-confirm p::first-letter,
+.cs-day h3::first-letter,
+.cs-agenda-day::first-letter {
+  text-transform: uppercase;
+}
+
+.cs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 0;
+  border-top: 1px solid #e2e8ef;
+}
+
+.cs-row > div:first-child {
+  min-width: 108px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-row-who {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 2px;
+}
+
+.cs-row-who small {
+  color: #5d7085;
+}

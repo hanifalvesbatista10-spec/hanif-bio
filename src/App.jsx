@@ -28,6 +28,7 @@ import PrivacyPage from "./pages/public/PrivacyPage";
 import CookieBanner from "./components/site/CookieBanner";
 import MetaPixelTracker from "./components/site/MetaPixelTracker";
 import StudentProfilePage from "./pages/student/StudentProfilePage";
+import StudentConsultationPage from "./pages/student/StudentConsultationPage";
 import StudentCertificatesPage from "./pages/student/StudentCertificatesPage";
 import StudentActivitiesPage from "./pages/student/StudentActivitiesPage";
 import StudentActivityPage from "./pages/student/StudentActivityPage";
@@ -66,6 +67,7 @@ const MarketingPage = lazy(() => import("./pages/admin/MarketingPage"));
 const FinancePage = lazy(() => import("./pages/admin/FinancePage"));
 const MeetingsPage = lazy(() => import("./pages/admin/MeetingsPage"));
 const AttendancePage = lazy(() => import("./pages/admin/AttendancePage"));
+const ConsultationsPage = lazy(() => import("./pages/admin/ConsultationsPage"));
 const LeadsPage = lazy(() => import("./pages/admin/LeadsPage"));
 const SalesRecoveryPage = lazy(() => import("./pages/admin/SalesRecoveryPage"));
 const AffiliatesPage = lazy(() => import("./pages/admin/AffiliatesPage"));
@@ -393,6 +395,14 @@ export default function App() {
               }
             />
             <Route
+              path="consultorias"
+              element={
+                <Suspense fallback={<AdminFallback />}>
+                  <ConsultationsPage />
+                </Suspense>
+              }
+            />
+            <Route
               path="financeiro"
               element={
                 <Suspense fallback={<AdminFallback />}>
@@ -493,6 +503,7 @@ export default function App() {
             <Route path="atividades/:slug" element={<StudentActivityPage />} />
             <Route path="atividades/:slug/resultado/:submissionId" element={<StudentActivityResultPage />} />
             <Route path="certificados" element={<StudentCertificatesPage />} />
+            <Route path="consultoria" element={<StudentConsultationPage />} />
             <Route path="configuracoes" element={<StudentProfilePage />} />
             <Route path="meus-dados" element={<Navigate to="/minha-area/configuracoes?aba=dados" replace />} />
             <Route path="curso/:productId" element={<CourseLessonsPage />} />

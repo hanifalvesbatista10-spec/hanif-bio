@@ -1,0 +1,183 @@
+import { useCallback, useEffect, useState } from "react";
+import { memberIcons as icons } from "../../components/member/MemberIcons";
+import { calendarUrl, consultAction, endTime, fullLabel, groupByDay, isMissingConsult, timeLabel } from "../../services/consult";
+import { supabase } from "../../services/supabase";
+import "../../styles/consult.css";
+
+// Consultoria individual: o aluno vê só os horários livres, escolhe um e recebe o link da videochamada.
+export default function StudentConsultationPage() {
+  const [view, setView] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [selected, setSelected] = useState(null); // horário escolhido, aguardando confirmação
+  const [topic, setTopic] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data, error: rpcError } = await supabase.rpc("consult_student_view");
+    if (rpcError) {
+      if (isMissingConsult(rpcError)) setView({ enabled: false, mine: [], slots: [] });
+      else setError("Não foi possível carregar a agenda. Tente de novo em instantes.");
+    } else setView(data);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const book = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await consultAction("consult-book", { slotId: selected.id, topic });
+      setNotice(`Marcado para ${fullLabel(selected.starts_at)}. Enviamos a confirmação para o seu e-mail.`);
+      setSelected(null);
+      setTopic("");
+    } catch (failure) {
+      setError(failure.message);
+    }
+    await load(); // o horário pode ter acabado de ser ocupado
+    setBusy(false);
+  };
+
+  const cancel = async (booking) => {
+    if (!window.confirm(`Cancelar a consultoria de ${fullLabel(booking.starts_at)}?`)) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await consultAction("consult-cancel", { bookingId: booking.id });
+      setNotice("Consultoria cancelada. O horário ficou livre de novo.");
+    } catch (failure) {
+      setError(failure.message);
+    }
+    await load();
+    setBusy(false);
+  };
+
+  if (loading) return <div className="mb-page is-narrow"><div className="mb-card" aria-busy="true"><i className="mb-skel-line" /></div></div>;
+
+  const now = Date.now();
+  const mine = view?.mine || [];
+  const upcoming = mine.filter((item) => item.status === "booked" && new Date(item.starts_at).getTime() + item.duration_minutes * 60000 > now).reverse();
+  const past = mine.filter((item) => !upcoming.includes(item));
+  const reachedLimit = view ? upcoming.length >= (view.max_open || 1) : false;
+  const days = groupByDay(view?.slots || []);
+
+  return (
+    <div className="mb-page is-narrow">
+      <div className="mb-page-head">
+        <h1>Consultoria</h1>
+        <p>Uma conversa individual, por videochamada, para tirar as suas dúvidas. Os horários são de Brasília.</p>
+      </div>
+
+      {notice && <div className="mb-alert is-success" role="status">{notice}</div>}
+      {error && <div className="mb-alert is-error" role="alert">{error}</div>}
+
+      {upcoming.map((booking) => (
+        <section className="mb-card cs-booking" key={booking.id} aria-label="Consultoria marcada">
+          <span className="cs-kicker">Marcada</span>
+          <h2>{fullLabel(booking.starts_at)}</h2>
+          <p>Até {endTime(booking.starts_at, booking.duration_minutes)} ({booking.duration_minutes} minutos){booking.topic ? ` · ${booking.topic}` : ""}</p>
+          <div className="cs-actions">
+            {booking.meet_url ? (
+              <a className="mb-btn" href={booking.meet_url} target="_blank" rel="noreferrer">Entrar na videochamada</a>
+            ) : (
+              <span className="cs-muted">O link será enviado pelo instrutor.</span>
+            )}
+            <a className="mb-btn is-ghost" href={calendarUrl(booking)} target="_blank" rel="noreferrer">Adicionar à agenda</a>
+            {booking.can_cancel ? (
+              <button type="button" className="mb-btn is-ghost" onClick={() => cancel(booking)} disabled={busy}>Cancelar</button>
+            ) : (
+              <span className="cs-muted">O cancelamento é até {view.cancel_hours} h antes.</span>
+            )}
+          </div>
+        </section>
+      ))}
+
+      {!view?.enabled ? (
+        <div className="mb-empty">
+          <span className="mb-empty-icon">{icons.calendar}</span>
+          <h2>A agenda ainda não está aberta</h2>
+          <p>Quando o instrutor liberar horários, eles aparecem aqui.</p>
+        </div>
+      ) : !view.eligible ? (
+        <div className="mb-empty">
+          <span className="mb-empty-icon">{icons.calendar}</span>
+          <h2>A consultoria não está liberada para a sua conta</h2>
+          <p>Ela faz parte de alguns cursos. Se acha que deveria ter acesso, fale com o instrutor.</p>
+        </div>
+      ) : reachedLimit ? (
+        <p className="cs-muted cs-limit">
+          {view.max_open === 1 ? "Você pode ter um horário marcado por vez." : `Você pode ter até ${view.max_open} horários marcados por vez.`} Depois da conversa, ou se cancelar, pode escolher outro.
+        </p>
+      ) : days.length === 0 ? (
+        <div className="mb-empty">
+          <span className="mb-empty-icon">{icons.calendar}</span>
+          <h2>Sem horários livres agora</h2>
+          <p>Os horários abrem aos poucos. É preciso marcar com pelo menos {view.min_advance_hours} h de antecedência.</p>
+        </div>
+      ) : (
+        <section className="mb-card" aria-labelledby="cs-free-title">
+          <div className="mb-card-head">
+            <h2 id="cs-free-title">Escolha um horário</h2>
+            <p>Marque com pelo menos {view.min_advance_hours} h de antecedência. Cancelamento até {view.cancel_hours} h antes.</p>
+          </div>
+          {days.map((day) => (
+            <div className="cs-day" key={day.key}>
+              <h3>{day.label}</h3>
+              <div className="cs-times">
+                {day.items.map((slot) => (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    className={`cs-time${selected?.id === slot.id ? " is-selected" : ""}`}
+                    aria-pressed={selected?.id === slot.id}
+                    onClick={() => {
+                      setSelected(slot);
+                      setError("");
+                      setNotice("");
+                    }}
+                  >
+                    {timeLabel(slot.starts_at)}
+                    <small>{slot.duration_minutes} min</small>
+                  </button>
+                ))}
+              </div>
+              {selected && day.items.some((slot) => slot.id === selected.id) && (
+                <form className="cs-confirm" onSubmit={book}>
+                  <p><strong>{fullLabel(selected.starts_at)}</strong>, {selected.duration_minutes} minutos.</p>
+                  <label>
+                    <span>Sobre o que você quer conversar?</span>
+                    <textarea value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={500} rows={3} placeholder="Ex.: dúvidas sobre trauma para a prova do SAMU" />
+                  </label>
+                  <div className="cs-actions">
+                    <button type="submit" className="mb-btn" disabled={busy}>{busy ? "Marcando..." : "Confirmar horário"}</button>
+                    <button type="button" className="mb-btn is-ghost" onClick={() => setSelected(null)} disabled={busy}>Voltar</button>
+                  </div>
+                </form>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      {past.length > 0 && (
+        <details className="cs-history">
+          <summary>Histórico ({past.length})</summary>
+          <ul>
+            {past.map((item) => (
+              <li key={item.id}>
+                <span>{fullLabel(item.starts_at)}</span>
+                <small>{item.status === "cancelled" ? `Cancelada${item.cancelled_by === "admin" ? " pelo instrutor" : ""}${item.cancel_reason ? `: ${item.cancel_reason}` : ""}` : "Realizada"}</small>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}
