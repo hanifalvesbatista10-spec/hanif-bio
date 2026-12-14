@@ -48,6 +48,23 @@ export function periodOf(iso) {
   return hour < 12 ? "manha" : hour < 18 ? "tarde" : "noite";
 }
 
+// Faixa de cada período (o dono ajusta no painel) e os limites que separam manhã, tarde e noite.
+export const DEFAULT_RANGES = { manha: ["08:00", "12:00"], tarde: ["14:00", "18:00"], noite: ["19:00", "22:00"] };
+export const PERIOD_LIMITS = { manha: ["00:00", "12:00"], tarde: ["12:00", "18:00"], noite: ["18:00", "24:00"] };
+
+const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
+// Todos os horários de conversa que cabem na faixa do período, sem sair dos limites dele.
+export function periodTimes(period, [from, to], minutes) {
+  const [min, max] = PERIOD_LIMITS[period].map(toMinutes);
+  const times = [];
+  if (!from || !to) return times;
+  for (let at = Math.max(toMinutes(from), min); at + minutes <= Math.min(toMinutes(to), max); at += minutes) {
+    times.push(`${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`);
+  }
+  return times;
+}
+
 // month = "2026-12". Semanas de segunda a domingo; null = espaço antes do dia 1.
 export function monthCells(month) {
   const first = new Date(`${month}-01T12:00:00Z`);

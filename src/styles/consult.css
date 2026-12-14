@@ -260,7 +260,6 @@
 
 .cs-cal-day:focus-visible,
 .cs-cal-head button:focus-visible,
-.cs-chip button:focus-visible,
 .cs-next button:focus-visible {
   outline: 2px solid var(--brand-red, #d6152d);
   outline-offset: 2px;
@@ -347,36 +346,108 @@
   margin: 0 0 8px;
 }
 
-.cs-chip {
-  display: inline-flex;
+.cs-available {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 0 4px 0 14px;
-  border: 1px solid #1f9d63;
-  border-radius: 10px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+  gap: 8px 14px;
+  margin-bottom: 8px;
 }
 
-.cs-chip:not(:has(button)) {
-  padding-right: 14px;
+.cs-available .fa-btn {
+  text-align: left;
 }
 
-.cs-chip button {
-  width: 34px;
-  height: 34px;
+.cs-link {
+  min-height: 36px;
   border: 0;
-  border-radius: 8px;
   background: transparent;
-  color: #5d7085;
-  font-size: 1.2rem;
+  color: var(--brand-navy, #071426);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: underline;
   cursor: pointer;
 }
 
-.cs-chip button:hover {
-  background: #fdecee;
-  color: var(--brand-red, #d6152d);
+.cs-range {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-range .fa-input {
+  min-width: 0;
+}
+
+.cs-period-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.cs-period-head h5 {
+  margin-right: auto;
+}
+
+.cs-period-head button {
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--brand-navy, #071426);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+  gap: 6px;
+}
+
+.cs-slot {
+  min-height: 44px;
+  border: 1px solid #cdd7e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #53677b;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cs-slot:hover:not(:disabled) {
+  border-color: var(--brand-navy, #071426);
+}
+
+.cs-slot:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cs-slot.is-open {
+  border-color: #157a4a;
+  background: #157a4a;
+  color: #fff;
+  opacity: 1;
+}
+
+.cs-slot.is-booked {
+  border-color: var(--brand-red, #d6152d);
+  background: var(--brand-red, #d6152d);
+  color: #fff;
+  opacity: 1;
+}
+
+.cs-slot:focus-visible,
+.cs-link:focus-visible,
+.cs-period-head button:focus-visible {
+  outline: 2px solid var(--brand-red, #d6152d);
+  outline-offset: 2px;
 }
 
 .cs-booked {
@@ -396,16 +467,9 @@
 
 .cs-period-add {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-}
-
-.cs-period-add form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .cs-period-add .fa-input {
