@@ -20,8 +20,7 @@ export const KINDS = [
 ];
 export const kindLabel = (kind) => KINDS.find((item) => item.key === kind)?.label || "Consultoria";
 
-// Os horários que o instrutor abre são blocos deste tamanho; a consulta usa dois seguidos.
-export const SLOT_MINUTES = 30;
+export const durationLabel = (minutes) => (minutes === 60 ? "1 h" : `${minutes} min`);
 
 // Data e hora escolhidas no painel, sempre no horário de Brasília (o Brasil não tem horário de verão desde 2019).
 export const brazilDate = (date, time) => new Date(`${date}T${time}:00-03:00`);

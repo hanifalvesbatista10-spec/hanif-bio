@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MonthCalendar from "../../components/consult/MonthCalendar";
-import { brazilDate, buildSlots, consultAction, DEFAULT_RANGES, endTime, fullLabel, isMissingConsult, isoDay, kindLabel, PERIOD_LIMITS, periodOf, PERIODS, periodTimes, SLOT_MINUTES, timeLabel } from "../../services/consult";
+import { brazilDate, buildSlots, consultAction, DEFAULT_RANGES, durationLabel, endTime, fullLabel, isMissingConsult, isoDay, kindLabel, PERIOD_LIMITS, periodOf, PERIODS, periodTimes, timeLabel } from "../../services/consult";
 import { supabase } from "../../services/supabase";
 import "../../styles/forms-admin.css";
 import "../../styles/consult.css";
@@ -10,13 +10,14 @@ const WEEKDAYS = [[1, "Seg"], [2, "Ter"], [3, "Qua"], [4, "Qui"], [5, "Sex"], [6
 
 const today = () => isoDay(new Date());
 
-// Faixa de cada período usada pelo calendário. Fica guardada neste aparelho.
+// Faixa de cada período e tamanho de cada horário aberto pelo calendário. Ficam guardados neste aparelho.
 const PREFS_KEY = "consult-faixas";
-const loadRanges = () => {
+const loadPrefs = () => {
   try {
-    return { ...DEFAULT_RANGES, ...JSON.parse(localStorage.getItem(PREFS_KEY))?.ranges };
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
+    return { ranges: { ...DEFAULT_RANGES, ...saved.ranges }, block: saved.block === 30 ? 30 : 60 };
   } catch {
-    return DEFAULT_RANGES;
+    return { ranges: DEFAULT_RANGES, block: 60 };
   }
 };
 
@@ -32,7 +33,7 @@ export default function ConsultationsPage() {
   const [messageType, setMessageType] = useState("info");
   const [month, setMonth] = useState(today().slice(0, 7));
   const [selected, setSelected] = useState(today());
-  const [ranges, setRanges] = useState(loadRanges);
+  const [{ ranges, block }, setPrefs] = useState(loadPrefs);
   const [expanded, setExpanded] = useState([]); // períodos fechados em que o dono quer escolher um a um
   const [extra, setExtra] = useState({ manha: "", tarde: "", noite: "" }); // horário fora da grade, digitado em cada período
   const [pending, setPending] = useState([]); // horários sendo gravados agora
@@ -81,8 +82,8 @@ export default function ConsultationsPage() {
   const set = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
   const setOpenField = (key, value) => setOpen((current) => ({ ...current, [key]: value }));
   const preview = useMemo(
-    () => buildSlots({ ...open, minutes: SLOT_MINUTES }).filter((slot) => new Date(slot.starts_at) > new Date()),
-    [open]
+    () => buildSlots({ ...open, minutes: block }).filter((slot) => new Date(slot.starts_at) > new Date()),
+    [open, block]
   );
 
   const saveSettings = async (event) => {
@@ -120,10 +121,11 @@ export default function ConsultationsPage() {
     loadAgenda();
   };
 
-  const changeRanges = (next) => {
-    setRanges(next);
+  const changePrefs = (changes) => {
+    const next = { ranges, block, ...changes };
+    setPrefs(next);
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ ranges: next }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
     } catch {
       // sem armazenamento no navegador: vale só até fechar a página
     }
@@ -138,7 +140,7 @@ export default function ConsultationsPage() {
   // abre os horários "HH:MM" no dia selecionado
   const openTimes = async (times) => {
     const slots = times
-      .map((time) => ({ time, starts_at: brazilDate(selected, time).toISOString(), duration_minutes: SLOT_MINUTES }))
+      .map((time) => ({ time, starts_at: brazilDate(selected, time).toISOString(), duration_minutes: block }))
       .filter((slot) => new Date(slot.starts_at) > new Date());
     if (!slots.length) return setPanelError("Esse horário já passou.");
     const keys = slots.map((slot) => `${selected} ${slot.time}`);
@@ -225,14 +227,14 @@ export default function ConsultationsPage() {
   const gridFor = (period) => {
     const list = daySlots.filter((slot) => periodOf(slot.starts_at) === period);
     const byTime = Object.fromEntries(list.map((slot) => [timeLabel(slot.starts_at), slot]));
-    const base = dayIsPast ? [] : periodTimes(period, ranges[period], SLOT_MINUTES);
+    const base = dayIsPast ? [] : periodTimes(period, ranges[period], block);
     return [...new Set([...base, ...Object.keys(byTime)])].sort().map((time) => {
       const slot = byTime[time];
       const start = brazilDate(selected, time).getTime();
       const passed = start <= Date.now();
       const overlaps = !slot && daySlots.some((other) => {
         const from = new Date(other.starts_at).getTime();
-        return from < start + SLOT_MINUTES * 60000 && start < from + other.duration_minutes * 60000;
+        return from < start + block * 60000 && start < from + other.duration_minutes * 60000;
       });
       return { time, slot, passed, overlaps };
     });
@@ -282,6 +284,16 @@ export default function ConsultationsPage() {
             {!dayIsPast && settings?.min_advance_hours > 0 && brazilDate(selected, "00:00").getTime() < Date.now() + settings.min_advance_hours * 3600000 && (
               <p className="cs-muted">O aluno só vê horários com pelo menos {settings.min_advance_hours} h de antecedência.</p>
             )}
+            {!dayIsPast && (
+              <div className="cs-block" role="radiogroup" aria-label="Duração de cada horário que você abrir">
+                <span>Cada horário dura</span>
+                {[60, 30].map((minutes) => (
+                  <button key={minutes} type="button" role="radio" aria-checked={block === minutes} className={block === minutes ? "is-selected" : ""} onClick={() => changePrefs({ block: minutes })}>
+                    {minutes === 60 ? "1 hora" : "30 minutos"}
+                  </button>
+                ))}
+              </div>
+            )}
             {panelError && <div className="fa-alert is-error" role="alert">{panelError}</div>}
             {PERIODS.map((period) => {
               const grid = gridFor(period.key);
@@ -302,7 +314,7 @@ export default function ConsultationsPage() {
                     <div className="cs-available">
                       {closed.length > 0 ? (
                         <button type="button" className="fa-btn" disabled={pending.length > 0} onClick={() => openTimes(closed)}>
-                          Estou disponível: {closed.length} {closed.length === 1 ? "horário" : "horários"}, das {closed[0]} às {endTime(brazilDate(selected, closed[closed.length - 1]).toISOString(), SLOT_MINUTES)}
+                          Estou disponível: {closed.length} {closed.length === 1 ? "horário" : "horários"} de {durationLabel(block)}, das {closed[0]} às {endTime(brazilDate(selected, closed[closed.length - 1]).toISOString(), block)}
                         </button>
                       ) : (
                         <p className="cs-muted">Os horários deste período já passaram.</p>
@@ -323,6 +335,7 @@ export default function ConsultationsPage() {
                           onClick={() => (slot ? closeSlots([slot]) : openTimes([time]))}
                         >
                           {time}
+                          {slot && <small>{durationLabel(slot.booking?.duration_minutes || slot.duration_minutes)}</small>}
                         </button>
                       ))}
                     </div>
@@ -388,7 +401,7 @@ export default function ConsultationsPage() {
                     onChange={(event) => {
                       const range = [...ranges[period.key]];
                       range[side] = event.target.value;
-                      changeRanges({ ...ranges, [period.key]: range });
+                      changePrefs({ ranges: { ...ranges, [period.key]: range } });
                     }}
                     aria-label={`${period.label}: ${side ? "até" : "das"}`}
                   />
@@ -432,7 +445,7 @@ export default function ConsultationsPage() {
       {settings && (
         <form className="fa-card" onSubmit={saveSettings}>
           <h3>Regras</h3>
-          <p className="fa-help">O aluno escolhe entre <strong>Consulta (1 hora)</strong> e <strong>Tira-dúvidas (30 minutos)</strong>, e pode marcar no máximo uma de cada por semana. Os horários são abertos em blocos de 30 minutos; a consulta usa dois seguidos.</p>
+          <p className="fa-help">O aluno toca no horário e escolhe <strong>1 hora (consulta)</strong> ou <strong>30 minutos (tira-dúvidas)</strong>, no máximo uma de cada por semana. A consulta só aparece onde há 1 hora livre: um horário de 1 hora, ou dois de 30 minutos seguidos.</p>
           <div className="fa-grid">
             <div className="fa-field fa-wide fa-checks">
               <label className="fa-check"><input type="checkbox" checked={Boolean(settings.enabled)} onChange={(e) => set("enabled", e.target.checked)} /> Agenda aberta para os alunos</label>

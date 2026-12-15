@@ -13,7 +13,7 @@ export default function StudentConsultationPage() {
   const [notice, setNotice] = useState("");
   const [selected, setSelected] = useState(null); // horário escolhido, aguardando confirmação
   const [topic, setTopic] = useState("");
-  const [kind, setKind] = useState("consulta");
+  const [kind, setKind] = useState(null); // duração escolhida; quando só uma cabe, vai sozinha
   const [busy, setBusy] = useState(false);
   const [month, setMonth] = useState(null); // null = o mês do primeiro dia com vaga
   const [date, setDate] = useState(null);
@@ -33,11 +33,12 @@ export default function StudentConsultationPage() {
 
   const book = async (event) => {
     event.preventDefault();
+    if (!choice) return setError("Escolha de quanto tempo você precisa.");
     setBusy(true);
     setError("");
     try {
-      await consultAction("consult-book", { slotId: selected.id, topic, kind });
-      setNotice(`${kindLabel(kind)}: marcado para ${fullLabel(selected.starts_at)}. Enviamos a confirmação para o seu e-mail.`);
+      await consultAction("consult-book", { slotId: selected.id, topic, kind: choice.key });
+      setNotice(`${choice.label}: marcado para ${fullLabel(selected.starts_at)}. Enviamos a confirmação para o seu e-mail.`);
       setSelected(null);
       setTopic("");
     } catch (failure) {
@@ -68,12 +69,14 @@ export default function StudentConsultationPage() {
   const mine = view?.mine || [];
   const upcoming = mine.filter((item) => item.status === "booked" && new Date(item.starts_at).getTime() + item.duration_minutes * 60000 > now).reverse();
   const past = mine.filter((item) => !upcoming.includes(item));
-  // uma consulta e um tira-dúvidas por semana: as semanas em que este tipo já foi usado ficam de fora
-  const usedWeeks = new Set(mine.filter((item) => item.status === "booked" && item.kind === kind).map((item) => weekKey(item.starts_at)));
-  const minutes = KINDS.find((item) => item.key === kind).minutes;
+  // uma consulta e um tira-dúvidas por semana: cada horário oferece só o que cabe nele e ainda não foi usado naquela semana
+  const usedWeeks = Object.fromEntries(
+    KINDS.map(({ key }) => [key, new Set(mine.filter((item) => item.status === "booked" && item.kind === key).map((item) => weekKey(item.starts_at)))])
+  );
+  const optionsFor = (slot) => KINDS.filter(({ key }) => (slot[key] ?? key === "duvida") && !usedWeeks[key].has(weekKey(slot.starts_at))).reverse();
   const byDay = {};
   (view?.slots || [])
-    .filter((slot) => (slot[kind] ?? kind === "duvida") && !usedWeeks.has(weekKey(slot.starts_at)))
+    .filter((slot) => optionsFor(slot).length > 0)
     .forEach((slot) => {
       (byDay[isoDay(slot.starts_at)] ||= []).push(slot);
     });
@@ -81,12 +84,14 @@ export default function StudentConsultationPage() {
   const shownMonth = month || (days[0] || isoDay(new Date())).slice(0, 7);
   // o dia mostrado embaixo é sempre do mês que está na tela
   const day = byDay[date] && date.startsWith(shownMonth) ? date : days.find((value) => value.startsWith(shownMonth));
+  const options = selected ? optionsFor(selected) : [];
+  const choice = options.length === 1 ? options[0] : options.find((item) => item.key === kind);
 
   return (
     <div className="mb-page is-narrow">
       <div className="mb-page-head">
         <h1>Consultoria</h1>
-        <p>Atendimento individual por videochamada. Por semana, você pode marcar 1 consulta (1 hora) e 1 tira-dúvidas (30 minutos). Os horários são de Brasília.</p>
+        <p>Atendimento individual por videochamada. Por semana, você pode marcar 1 consulta de 1 hora e 1 tira-dúvidas de 30 minutos. Os horários são de Brasília.</p>
       </div>
 
       {notice && <div className="mb-alert is-success" role="status">{notice}</div>}
@@ -131,30 +136,9 @@ export default function StudentConsultationPage() {
             <h2 id="cs-free-title">Marque um horário</h2>
             <p>Marque com pelo menos {view.min_advance_hours} h de antecedência. Cancelamento até {view.cancel_hours} h antes.</p>
           </div>
-          <div className="cs-kinds" role="radiogroup" aria-label="Tipo de atendimento">
-            {KINDS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                role="radio"
-                aria-checked={kind === item.key}
-                className={`cs-kind-option${kind === item.key ? " is-selected" : ""}`}
-                onClick={() => {
-                  setKind(item.key);
-                  setMonth(null);
-                  setSelected(null);
-                  setError("");
-                  setNotice("");
-                }}
-              >
-                <strong>{item.label}</strong>
-                <span>{item.time}</span>
-              </button>
-            ))}
-          </div>
           {days.length === 0 ? (
             <p className="cs-muted cs-limit">
-              Sem horário livre para {kindLabel(kind).toLowerCase()} agora. Os horários abrem aos poucos, é preciso marcar com {view.min_advance_hours} h de antecedência e vale 1 por semana.
+              Sem horário livre agora. Os horários abrem aos poucos, é preciso marcar com {view.min_advance_hours} h de antecedência e valem 1 consulta e 1 tira-dúvidas por semana.
             </p>
           ) : (
             <>
@@ -198,12 +182,13 @@ export default function StudentConsultationPage() {
                               aria-pressed={selected?.id === slot.id}
                               onClick={() => {
                                 setSelected(slot);
+                            setKind(null);
                                 setError("");
                                 setNotice("");
                               }}
                             >
                               {timeLabel(slot.starts_at)}
-                              <small>até {endTime(slot.starts_at, minutes)}</small>
+                              <small>{optionsFor(slot).map((item) => (item.minutes === 60 ? "1 h" : "30 min")).join(" ou ")}</small>
                             </button>
                           ))}
                         </div>
@@ -212,13 +197,23 @@ export default function StudentConsultationPage() {
                   })}
                   {selected && byDay[day].some((slot) => slot.id === selected.id) && (
                     <form className="cs-confirm" onSubmit={book}>
-                      <p><strong>{fullLabel(selected.starts_at)}</strong>, {kindLabel(kind).toLowerCase()} até {endTime(selected.starts_at, minutes)}.</p>
+                      <p><strong>{fullLabel(selected.starts_at)}</strong></p>
+                    <fieldset className="cs-kinds">
+                      <legend>De quanto tempo você precisa?</legend>
+                      {options.map((item) => (
+                        <label key={item.key} className={`cs-kind-option${choice?.key === item.key ? " is-selected" : ""}`}>
+                          <input type="radio" name="duracao" value={item.key} checked={choice?.key === item.key} onChange={() => { setKind(item.key); setError(""); }} />
+                          <strong>{item.time}</strong>
+                          <span>{item.label}, até {endTime(selected.starts_at, item.minutes)}</span>
+                        </label>
+                      ))}
+                    </fieldset>
                       <label>
                         <span>Sobre o que você quer conversar?</span>
                         <textarea value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={500} rows={3} placeholder="Ex.: dúvidas sobre trauma para a prova do SAMU" />
                       </label>
                       <div className="cs-actions">
-                        <button type="submit" className="mb-btn" disabled={busy}>{busy ? "Marcando..." : "Confirmar horário"}</button>
+                        <button type="submit" className="mb-btn" disabled={busy || !choice}>{busy ? "Marcando..." : "Confirmar horário"}</button>
                         <button type="button" className="mb-btn is-ghost" onClick={() => setSelected(null)} disabled={busy}>Voltar</button>
                       </div>
                     </form>
