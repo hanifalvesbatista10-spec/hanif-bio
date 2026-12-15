@@ -1,4 +1,4 @@
-// Agenda de consultoria (SQL 66): o aluno marca um horário com o instrutor.
+// Agenda de consultoria (SQL 66 e 67): o aluno marca um horário com o instrutor.
 // Ler os horários é direto no banco (função consult_student_view); marcar e cancelar passam pela /api/meeting, que avisa o
 // instrutor no Telegram e manda o e-mail ao aluno. Em `npm run dev` as rotas /api não existem (só no site publicado).
 import { supabase } from "./supabase";
@@ -12,6 +12,16 @@ export const timeLabel = format({ hour: "2-digit", minute: "2-digit" });
 export const fullLabel = (iso) => `${dayLabel(iso)}, ${timeLabel(iso)}`;
 
 export const endTime = (iso, minutes) => timeLabel(new Date(new Date(iso).getTime() + minutes * 60 * 1000).toISOString());
+
+// Os dois atendimentos, com duração fixa (a mesma regra está no banco, SQL 67).
+export const KINDS = [
+  { key: "consulta", label: "Consulta", time: "1 hora", minutes: 60 },
+  { key: "duvida", label: "Tira-dúvidas", time: "30 minutos", minutes: 30 },
+];
+export const kindLabel = (kind) => KINDS.find((item) => item.key === kind)?.label || "Consultoria";
+
+// Os horários que o instrutor abre são blocos deste tamanho; a consulta usa dois seguidos.
+export const SLOT_MINUTES = 30;
 
 // Data e hora escolhidas no painel, sempre no horário de Brasília (o Brasil não tem horário de verão desde 2019).
 export const brazilDate = (date, time) => new Date(`${date}T${time}:00-03:00`);
@@ -80,6 +90,13 @@ export function shiftMonth(month, delta) {
 }
 
 export const monthTitle = (month) => format({ month: "long", year: "numeric" })(`${month}-15T12:00:00Z`);
+
+// Segunda-feira da semana de um horário (o limite de uma consulta e um tira-dúvidas é por semana).
+export function weekKey(iso) {
+  const day = new Date(`${isoDay(iso)}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+}
 
 const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import MonthCalendar from "../../components/consult/MonthCalendar";
-import { brazilDate, buildSlots, consultAction, DEFAULT_RANGES, endTime, fullLabel, isMissingConsult, isoDay, PERIOD_LIMITS, periodOf, PERIODS, periodTimes, timeLabel } from "../../services/consult";
+import { brazilDate, buildSlots, consultAction, DEFAULT_RANGES, endTime, fullLabel, isMissingConsult, isoDay, kindLabel, PERIOD_LIMITS, periodOf, PERIODS, periodTimes, SLOT_MINUTES, timeLabel } from "../../services/consult";
 import { supabase } from "../../services/supabase";
 import "../../styles/forms-admin.css";
 import "../../styles/consult.css";
@@ -10,14 +10,13 @@ const WEEKDAYS = [[1, "Seg"], [2, "Ter"], [3, "Qua"], [4, "Qui"], [5, "Sex"], [6
 
 const today = () => isoDay(new Date());
 
-// Faixa de cada período e duração da conversa, usadas pelo calendário. Ficam guardadas neste aparelho.
+// Faixa de cada período usada pelo calendário. Fica guardada neste aparelho.
 const PREFS_KEY = "consult-faixas";
-const loadPrefs = () => {
+const loadRanges = () => {
   try {
-    const saved = JSON.parse(localStorage.getItem(PREFS_KEY)) || {};
-    return { ranges: { ...DEFAULT_RANGES, ...saved.ranges }, duration: Number(saved.duration) || 30 };
+    return { ...DEFAULT_RANGES, ...JSON.parse(localStorage.getItem(PREFS_KEY))?.ranges };
   } catch {
-    return { ranges: DEFAULT_RANGES, duration: 30 };
+    return DEFAULT_RANGES;
   }
 };
 
@@ -33,12 +32,12 @@ export default function ConsultationsPage() {
   const [messageType, setMessageType] = useState("info");
   const [month, setMonth] = useState(today().slice(0, 7));
   const [selected, setSelected] = useState(today());
-  const [prefs, setPrefs] = useState(loadPrefs);
+  const [ranges, setRanges] = useState(loadRanges);
   const [expanded, setExpanded] = useState([]); // períodos fechados em que o dono quer escolher um a um
   const [extra, setExtra] = useState({ manha: "", tarde: "", noite: "" }); // horário fora da grade, digitado em cada período
   const [pending, setPending] = useState([]); // horários sendo gravados agora
   const [panelError, setPanelError] = useState("");
-  const [open, setOpen] = useState({ from: today(), to: today(), weekdays: [1, 2, 3, 4, 5], start: "19:00", end: "21:00", minutes: 30, gap: 0 });
+  const [open, setOpen] = useState({ from: today(), to: today(), weekdays: [1, 2, 3, 4, 5], start: "19:00", end: "21:00" });
 
   const notify = (type, text) => {
     setMessageType(type);
@@ -82,7 +81,7 @@ export default function ConsultationsPage() {
   const set = (key, value) => setSettings((current) => ({ ...current, [key]: value }));
   const setOpenField = (key, value) => setOpen((current) => ({ ...current, [key]: value }));
   const preview = useMemo(
-    () => buildSlots({ ...open, minutes: Number(open.minutes), gap: Number(open.gap) }).filter((slot) => new Date(slot.starts_at) > new Date()),
+    () => buildSlots({ ...open, minutes: SLOT_MINUTES }).filter((slot) => new Date(slot.starts_at) > new Date()),
     [open]
   );
 
@@ -100,13 +99,12 @@ export default function ConsultationsPage() {
         meet_url: link || null,
         min_advance_hours: Number(settings.min_advance_hours),
         cancel_hours: Number(settings.cancel_hours),
-        max_open: Number(settings.max_open),
         product_ids: limitCourses ? settings.product_ids : [],
         updated_at: new Date().toISOString(),
       })
       .eq("id", 1);
     setBusy(false);
-    if (error) notify("error", /check constraint/i.test(error.message) ? "Confira os números: antecedência e cancelamento de 0 a 240 horas, e de 1 a 10 horários por aluno." : error.message);
+    if (error) notify("error", /check constraint/i.test(error.message) ? "Confira os números: antecedência e cancelamento de 0 a 240 horas." : error.message);
     else notify("success", "Regras salvas.");
   };
 
@@ -122,12 +120,10 @@ export default function ConsultationsPage() {
     loadAgenda();
   };
 
-  const { ranges, duration } = prefs;
-  const changePrefs = (changes) => {
-    const next = { ...prefs, ...changes };
-    setPrefs(next);
+  const changeRanges = (next) => {
+    setRanges(next);
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ ranges: next }));
     } catch {
       // sem armazenamento no navegador: vale só até fechar a página
     }
@@ -142,7 +138,7 @@ export default function ConsultationsPage() {
   // abre os horários "HH:MM" no dia selecionado
   const openTimes = async (times) => {
     const slots = times
-      .map((time) => ({ time, starts_at: brazilDate(selected, time).toISOString(), duration_minutes: duration }))
+      .map((time) => ({ time, starts_at: brazilDate(selected, time).toISOString(), duration_minutes: SLOT_MINUTES }))
       .filter((slot) => new Date(slot.starts_at) > new Date());
     if (!slots.length) return setPanelError("Esse horário já passou.");
     const keys = slots.map((slot) => `${selected} ${slot.time}`);
@@ -169,7 +165,7 @@ export default function ConsultationsPage() {
   };
 
   const cancelBooking = async (slot) => {
-    const reason = window.prompt(`Cancelar a consultoria de ${slot.booking.name || "aluno"} em ${fullLabel(slot.starts_at)}?\nO aluno recebe um e-mail. Motivo (opcional):`, "");
+    const reason = window.prompt(`Cancelar ${slot.booking.kind === "consulta" ? "a consulta" : "o atendimento"} de ${slot.booking.name || "aluno"} em ${fullLabel(slot.starts_at)}?\nO aluno recebe um e-mail. Motivo (opcional):`, "");
     if (reason === null) return;
     setBusy(true);
     try {
@@ -197,7 +193,7 @@ export default function ConsultationsPage() {
   agenda.forEach((slot) => {
     (byDay[isoDay(slot.starts_at)] ||= []).push(slot);
   });
-  const upcoming = agenda.filter((slot) => slot.booking && new Date(slot.starts_at) > new Date());
+  const upcoming = agenda.filter((slot) => slot.booking && slot.booking.first !== false && new Date(slot.starts_at) > new Date());
   const daySlots = byDay[selected] || [];
   const dayIsPast = selected < today();
   const selectedName = fullLabel(brazilDate(selected, "12:00").toISOString()).split(",").slice(0, 2).join(",");
@@ -229,14 +225,14 @@ export default function ConsultationsPage() {
   const gridFor = (period) => {
     const list = daySlots.filter((slot) => periodOf(slot.starts_at) === period);
     const byTime = Object.fromEntries(list.map((slot) => [timeLabel(slot.starts_at), slot]));
-    const base = dayIsPast ? [] : periodTimes(period, ranges[period], duration);
+    const base = dayIsPast ? [] : periodTimes(period, ranges[period], SLOT_MINUTES);
     return [...new Set([...base, ...Object.keys(byTime)])].sort().map((time) => {
       const slot = byTime[time];
       const start = brazilDate(selected, time).getTime();
       const passed = start <= Date.now();
       const overlaps = !slot && daySlots.some((other) => {
         const from = new Date(other.starts_at).getTime();
-        return from < start + duration * 60000 && start < from + other.duration_minutes * 60000;
+        return from < start + SLOT_MINUTES * 60000 && start < from + other.duration_minutes * 60000;
       });
       return { time, slot, passed, overlaps };
     });
@@ -264,7 +260,7 @@ export default function ConsultationsPage() {
               <li key={slot.id}>
                 <button type="button" onClick={() => goTo(isoDay(slot.starts_at))}>
                   <strong>{fullLabel(slot.starts_at)}</strong>
-                  <span>{slot.booking.name || slot.booking.email}</span>
+                  <span>{kindLabel(slot.booking.kind)} · {slot.booking.name || slot.booking.email}</span>
                 </button>
               </li>
             ))}
@@ -289,7 +285,7 @@ export default function ConsultationsPage() {
             {panelError && <div className="fa-alert is-error" role="alert">{panelError}</div>}
             {PERIODS.map((period) => {
               const grid = gridFor(period.key);
-              const taken = grid.filter((item) => item.slot?.booking).map((item) => item.slot);
+              const taken = grid.filter((item) => item.slot?.booking && item.slot.booking.first !== false).map((item) => item.slot);
               const openNow = grid.filter((item) => item.slot && !item.slot.booking && !item.passed).map((item) => item.slot);
               const closed = grid.filter((item) => !item.slot && !item.passed && !item.overlaps).map((item) => item.time);
               const total = grid.filter((item) => item.slot).length;
@@ -306,7 +302,7 @@ export default function ConsultationsPage() {
                     <div className="cs-available">
                       {closed.length > 0 ? (
                         <button type="button" className="fa-btn" disabled={pending.length > 0} onClick={() => openTimes(closed)}>
-                          Estou disponível: {closed.length} {closed.length === 1 ? "horário" : "horários"}, das {closed[0]} às {endTime(brazilDate(selected, closed[closed.length - 1]).toISOString(), duration)}
+                          Estou disponível: {closed.length} {closed.length === 1 ? "horário" : "horários"}, das {closed[0]} às {endTime(brazilDate(selected, closed[closed.length - 1]).toISOString(), SLOT_MINUTES)}
                         </button>
                       ) : (
                         <p className="cs-muted">Os horários deste período já passaram.</p>
@@ -335,7 +331,8 @@ export default function ConsultationsPage() {
                     const phone = String(slot.booking.phone || "").replace(/\D/g, "");
                     return (
                       <div className="cs-booked" key={slot.id}>
-                        <strong>{timeLabel(slot.starts_at)} – {endTime(slot.starts_at, slot.duration_minutes)} · {slot.booking.name || slot.booking.email}</strong>
+                        <strong>{timeLabel(slot.starts_at)} – {endTime(slot.starts_at, slot.booking.duration_minutes || slot.duration_minutes)} · {slot.booking.name || slot.booking.email}</strong>
+                        <small className="cs-kind">{kindLabel(slot.booking.kind)}</small>
                         <small>
                           {slot.booking.email}
                           {phone.length >= 10 && <> · <a href={`https://wa.me/${phone.startsWith("55") && phone.length > 11 ? phone : `55${phone}`}`} target="_blank" rel="noreferrer">WhatsApp</a></>}
@@ -391,7 +388,7 @@ export default function ConsultationsPage() {
                     onChange={(event) => {
                       const range = [...ranges[period.key]];
                       range[side] = event.target.value;
-                      changePrefs({ ranges: { ...ranges, [period.key]: range } });
+                      changeRanges({ ...ranges, [period.key]: range });
                     }}
                     aria-label={`${period.label}: ${side ? "até" : "das"}`}
                   />
@@ -399,14 +396,6 @@ export default function ConsultationsPage() {
               </div>
             </div>
           ))}
-          <label className="fa-field">
-            <span>Duração de cada conversa</span>
-            <select className="fa-input" value={duration} onChange={(event) => changePrefs({ duration: Number(event.target.value) })}>
-              <option value={30}>30 minutos</option>
-              <option value={45}>45 minutos</option>
-              <option value={60}>1 hora</option>
-            </select>
-          </label>
         </div>
         <p className="fa-help">É o que o botão “Estou disponível” abre em cada período. Vale para os próximos que você marcar; o que já está aberto não muda. Fica guardado neste aparelho.</p>
       </details>
@@ -430,23 +419,6 @@ export default function ConsultationsPage() {
           </div>
           <label className="fa-field"><span>Das</span><input className="fa-input" type="time" value={open.start} onChange={(e) => setOpenField("start", e.target.value)} /></label>
           <label className="fa-field"><span>Às</span><input className="fa-input" type="time" value={open.end} onChange={(e) => setOpenField("end", e.target.value)} /></label>
-          <label className="fa-field">
-            <span>Duração de cada conversa</span>
-            <select className="fa-input" value={open.minutes} onChange={(e) => setOpenField("minutes", Number(e.target.value))}>
-              <option value={30}>30 minutos</option>
-              <option value={45}>45 minutos</option>
-              <option value={60}>1 hora</option>
-            </select>
-          </label>
-          <label className="fa-field">
-            <span>Intervalo entre uma e outra</span>
-            <select className="fa-input" value={open.gap} onChange={(e) => setOpenField("gap", Number(e.target.value))}>
-              <option value={0}>Sem intervalo</option>
-              <option value={10}>10 minutos</option>
-              <option value={15}>15 minutos</option>
-              <option value={30}>30 minutos</option>
-            </select>
-          </label>
         </div>
         <p className="fa-help">
           {preview.length === 0
@@ -460,6 +432,7 @@ export default function ConsultationsPage() {
       {settings && (
         <form className="fa-card" onSubmit={saveSettings}>
           <h3>Regras</h3>
+          <p className="fa-help">O aluno escolhe entre <strong>Consulta (1 hora)</strong> e <strong>Tira-dúvidas (30 minutos)</strong>, e pode marcar no máximo uma de cada por semana. Os horários são abertos em blocos de 30 minutos; a consulta usa dois seguidos.</p>
           <div className="fa-grid">
             <div className="fa-field fa-wide fa-checks">
               <label className="fa-check"><input type="checkbox" checked={Boolean(settings.enabled)} onChange={(e) => set("enabled", e.target.checked)} /> Agenda aberta para os alunos</label>
@@ -471,7 +444,6 @@ export default function ConsultationsPage() {
             </label>
             <label className="fa-field"><span>Antecedência mínima para marcar (horas)</span><input className="fa-input" type="number" min="0" max="240" value={settings.min_advance_hours} onChange={(e) => set("min_advance_hours", e.target.value)} /></label>
             <label className="fa-field"><span>Cancelamento pelo aluno até (horas antes)</span><input className="fa-input" type="number" min="0" max="240" value={settings.cancel_hours} onChange={(e) => set("cancel_hours", e.target.value)} /></label>
-            <label className="fa-field"><span>Horários em aberto por aluno</span><input className="fa-input" type="number" min="1" max="10" value={settings.max_open} onChange={(e) => set("max_open", e.target.value)} /></label>
             <label className="fa-field">
               <span>Quem pode marcar</span>
               <select className="fa-input" value={limitCourses ? "some" : "all"} onChange={(e) => setLimitCourses(e.target.value === "some")}>

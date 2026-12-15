@@ -512,3 +512,51 @@
 .cs-fold[open] summary {
   margin-bottom: 14px;
 }
+
+/* escolha entre consulta e tira-dúvidas */
+.cs-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cs-kind-option {
+  display: grid;
+  gap: 2px;
+  min-height: 64px;
+  padding: 10px 12px;
+  align-content: center;
+  justify-items: center;
+  border: 1px solid #cdd7e1;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--brand-text, #0b1b2d);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cs-kind-option span {
+  font-size: 0.82rem;
+  color: var(--brand-text-soft, #53677b);
+}
+
+.cs-kind-option.is-selected {
+  border-color: var(--brand-navy, #071426);
+  background: var(--brand-navy, #071426);
+  color: #fff;
+}
+
+.cs-kind-option.is-selected span {
+  color: #c3d0dc;
+}
+
+.cs-kind-option:focus-visible {
+  outline: 2px solid var(--brand-red, #d6152d);
+  outline-offset: 2px;
+}
+
+.cs-booked .cs-kind {
+  font-weight: 800;
+  color: var(--brand-red, #d6152d);
+}

@@ -1,4 +1,4 @@
-// Agenda de consultoria (SQL 66): marcar e cancelar passam por aqui para o aviso ao instrutor (Telegram) e o e-mail ao aluno
+// Agenda de consultoria (SQL 66 e 67): marcar e cancelar passam por aqui para o aviso ao instrutor (Telegram) e o e-mail ao aluno
 // nunca serem pulados. Chamado por api/meeting.js (ação "consult-book" / "consult-cancel"), sem criar função nova na Vercel.
 import { HttpError, sendJson } from "./mux.js";
 import { sb, siteUrl } from "./checkout.js";
@@ -11,6 +11,9 @@ const TZ = "America/Sao_Paulo";
 
 const when = (iso) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: TZ, weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+
+// consulta = 1 hora; duvida = tira-dúvidas de 30 minutos (SQL 67)
+const kindName = (booking) => (booking.kind === "consulta" ? "Consulta" : "Tira-dúvidas");
 
 const stamp = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
@@ -44,6 +47,7 @@ async function notifyOwner(title, booking, extra = []) {
   await sendTelegram(
     [
       title,
+      `Tipo: ${kindName(booking)}`,
       `Aluno: ${booking.name || "Sem nome"} (${booking.email || "sem e-mail"})`,
       ...(booking.phone ? [`WhatsApp: ${booking.phone}`] : []),
       `Quando: ${when(booking.starts_at)} (${booking.duration_minutes} min)`,
@@ -83,7 +87,9 @@ export async function consultAction(res, body, user) {
   if (body.action === "consult-book") {
     const slotId = String(body.slotId || "");
     if (!UUID.test(slotId)) throw new HttpError(400, "invalid_slot", "Horário inválido.");
-    const booking = await rpc("consult_book", { p_user: user.id, p_slot: slotId, p_topic: String(body.topic || "") });
+    const kind = String(body.kind || "duvida");
+    if (!["consulta", "duvida"].includes(kind)) throw new HttpError(400, "invalid_kind", "Escolha entre consulta e tira-dúvidas.");
+    const booking = await rpc("consult_book", { p_user: user.id, p_slot: slotId, p_topic: String(body.topic || ""), p_kind: kind });
 
     await quietly(() => notifyOwner("📅 Nova consultoria marcada", booking, booking.meet_url ? [`Link: ${booking.meet_url}`] : ["⚠️ Sem link de videochamada: cadastre no painel."]), "telegram");
     await quietly(
@@ -91,7 +97,7 @@ export async function consultAction(res, body, user) {
         emailStudent(
           `Consultoria marcada: ${when(booking.starts_at)}`,
           booking,
-          `<p>Sua consultoria está marcada para <strong>${escapeHtml(when(booking.starts_at))}</strong> (horário de Brasília), com duração de ${booking.duration_minutes} minutos.</p>
+          `<p>${booking.kind === "consulta" ? "Sua consulta está marcada" : "Seu tira-dúvidas está marcado"} para <strong>${escapeHtml(when(booking.starts_at))}</strong> (horário de Brasília), com duração de ${booking.duration_minutes} minutos.</p>
            ${booking.meet_url ? button(booking.meet_url, "Link da videochamada") : "<p>O link da videochamada será enviado pelo instrutor.</p>"}
            <p><a href="${escapeHtml(calendarUrl(booking))}" style="color:#d6152d">Adicionar à minha agenda</a></p>
            <p style="color:#55687a;font-size:14px">Para cancelar, use a área do aluno: ${escapeHtml(`${siteUrl()}/minha-area/consultoria`)}</p>`
