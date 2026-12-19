@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { icons } from "../../components/admin/AdminIcons";
 import RowActions from "../../components/admin/RowActions";
 import EbookDialog from "../../components/admin/EbookDialog";
 import { supabase } from "../../services/supabase";
-import { createMuxUpload, deleteMuxAsset, formatDuration, getMuxUploadState, uploadFileToMux } from "../../services/mux";
+import { createMuxUpload, deleteMuxAsset, formatDuration, getMuxUploadState } from "../../services/mux";
 import { uploadFileToR2 } from "../../services/r2";
+import { dropUploads, enqueueUpload, getUploads, getUploadsVersion, isUploadActive, subscribeUploads, updateUpload } from "../../services/uploadQueue";
 import { youtubeId } from "../../services/video";
 import { byOrder, fetchLessonsAndLinks, fetchModules, groupByModule, lessonsForProduct, productIdsOfLesson } from "../../services/lessons";
 
 const statusLabels = { draft: "Rascunho", published: "Publicada" };
 const muxStatusLabels = {
-  uploading: "Enviando ao Mux",
+  uploading: "Envio não concluído",
   processing: "Processando no Mux",
   ready: "Vídeo Mux pronto",
   errored: "Erro no Mux",
@@ -43,7 +44,7 @@ function formatSize(bytes) {
 }
 
 // Janela de edição: só abre ao clicar em "Editar" ou "Nova aula" e fecha ao salvar.
-function LessonDialog({ lesson, products, sharing, holdAvailable, modulesAvailable, productModules, currentProductId, saving, phase, progress, error, onSave, onClose }) {
+function LessonDialog({ lesson, products, sharing, holdAvailable, modulesAvailable, productModules, currentProductId, saving, phase, sendingVideo, error, onSave, onClose }) {
   const [draft, setDraft] = useState(lesson);
   const [file, setFile] = useState(null);
   const [attachFile, setAttachFile] = useState(null);
@@ -103,7 +104,7 @@ function LessonDialog({ lesson, products, sharing, holdAvailable, modulesAvailab
   const set = (key, value) => setDraft((current) => ({ ...current, [key]: value }));
   const pdf = draft.content_type === "pdf";
   const mux = !pdf && isMux(draft);
-  const hasMuxVideo = Boolean(lesson.mux_upload_id);
+  const hasMuxVideo = Boolean(lesson.mux_upload_id) && !["uploading", "errored"].includes(lesson.mux_status);
 
   const pickFile = (event) => {
     const picked = event.target.files?.[0] || null;
@@ -153,6 +154,8 @@ function LessonDialog({ lesson, products, sharing, holdAvailable, modulesAvailab
           <div className="adm-dialog-body">
             <label>Título<input ref={firstFieldRef} value={draft.title} onChange={(e) => set("title", e.target.value)} required disabled={saving} /></label>
 
+            {sendingVideo && <p className="adm-hint" role="status">Um vídeo desta aula está sendo enviado agora. Acompanhe no quadro de envios.</p>}
+
             <fieldset className="adm-provider" disabled={saving}>
               <legend>Tipo de conteúdo</legend>
               <label className={`adm-provider-option ${!pdf ? "is-active" : ""}`}>
@@ -193,7 +196,7 @@ function LessonDialog({ lesson, products, sharing, holdAvailable, modulesAvailab
 
             {mux ? (
               <div className="adm-mux-box">
-                {hasMuxVideo && (
+                {hasMuxVideo && !sendingVideo && (
                   <p className="adm-mux-current">
                     Vídeo atual: <strong>{muxStatusLabels[lesson.mux_status] || "enviado"}</strong>
                     {lesson.duration_seconds ? ` · ${formatDuration(lesson.duration_seconds)}` : ""}
@@ -204,13 +207,8 @@ function LessonDialog({ lesson, products, sharing, holdAvailable, modulesAvailab
                   <input type="file" accept="video/*" onChange={pickFile} disabled={saving} />
                 </label>
                 {file && <p className="adm-hint">{file.name} · {formatSize(file.size)}</p>}
-                {saving && phase && (
-                  <div className="adm-progress" role="status">
-                    <div className="adm-progress-bar"><span style={{ width: `${progress ?? 0}%` }} /></div>
-                    <small>{phase}{progress != null ? ` ${progress}%` : ""}</small>
-                  </div>
-                )}
-                <p className="adm-hint">O envio vai direto ao Mux. Depois ele processa o vídeo (de alguns segundos a alguns minutos); a aula mostra “Processando” até ficar pronta.</p>
+                {saving && phase && <p className="adm-hint" role="status">{phase}</p>}
+                <p className="adm-hint">Ao salvar, a janela fecha e o vídeo sobe em segundo plano: você continua organizando as aulas. Só não recarregue nem feche a aba até o envio terminar.</p>
               </div>
             ) : (
               <label>Link do vídeo (YouTube)<input value={draft.video_url || ""} onChange={(e) => set("video_url", e.target.value)} placeholder="https://www.youtube.com/watch?v=..." required={!mux} disabled={saving} /></label>
@@ -519,10 +517,12 @@ export default function LessonsPage() {
   const [ebookOpen, setEbookOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [phase, setPhase] = useState("");
-  const [progress, setProgress] = useState(null);
   const [dialogError, setDialogError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const syncing = useRef(new Set());
+  const uploads = useSyncExternalStore(subscribeUploads, getUploads);
+  const uploadsVersion = useSyncExternalStore(subscribeUploads, getUploadsVersion);
+  const uploadOf = (lessonId) => uploads.find((job) => job.lessonId === lessonId && isUploadActive(job));
 
   const notify = (type, text) => {
     setMessageType(type);
@@ -559,9 +559,10 @@ export default function LessonsPage() {
     setLoading(false);
   }, []);
 
+  // recarrega também quando um envio em segundo plano muda uma aula
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, uploadsVersion]);
 
   useEffect(() => {
     setSelected(new Set());
@@ -627,7 +628,7 @@ export default function LessonsPage() {
 
   // Enquanto houver vídeo processando, consulta o Mux a cada 6 segundos.
   const pendingIds = allLessons
-    .filter((lesson) => isMux(lesson) && lesson.mux_upload_id && ["uploading", "processing"].includes(lesson.mux_status))
+    .filter((lesson) => isMux(lesson) && lesson.mux_upload_id && ["uploading", "processing"].includes(lesson.mux_status) && !uploadOf(lesson.id))
     .map((lesson) => lesson.id)
     .join(",");
 
@@ -663,10 +664,16 @@ export default function LessonsPage() {
 
   const openEdit = (lesson) => {
     setDialogError("");
-    setEditing({ ...lesson, position: lesson.position ?? 0, product_ids: coursesOf(lesson.id), topics_text: (lesson.topics || []).join("\n"), available_in_hold: Boolean(lesson.available_in_hold) });
+    const job = uploadOf(lesson.id);
+    setEditing({ ...lesson, ...(job?.isNew && job.publish ? { status: "published" } : {}), position: lesson.position ?? 0, product_ids: coursesOf(lesson.id), topics_text: (lesson.topics || []).join("\n"), available_in_hold: Boolean(lesson.available_in_hold) });
   };
 
-  const saveLesson = async (row, file, attachFile, removeAttachment) => {
+  const saveLesson = async (form, file, attachFile, removeAttachment) => {
+    const current = form.id ? allLessons.find((item) => item.id === form.id) : null;
+    // Um envio em segundo plano pode ter trocado a origem da aula com a janela aberta: se o administrador
+    // não mexeu nela, vale a que está no banco (senão o vídeo recém-enviado seria desfeito e apagado).
+    const untouched = current && !file && ["video_provider", "content_type", "video_url"].every((key) => form[key] === editing?.[key]);
+    const row = untouched ? { ...form, video_provider: current.video_provider, content_type: current.content_type, video_url: current.video_url } : form;
     const title = row.title.trim();
     const pdf = row.content_type === "pdf";
     const mux = !pdf && isMux(row);
@@ -697,7 +704,6 @@ export default function LessonsPage() {
 
     setSaving(true);
     setDialogError("");
-    setProgress(null);
 
     const payload = {
       title,
@@ -713,6 +719,17 @@ export default function LessonsPage() {
     if (topics.length || (original && "topics" in original)) payload.topics = topics;
 
     let replacedAssetId = null;
+    const sendVideo = mux && Boolean(file);
+    let newUpload = null; // aula nova: o banco exige o endereço de envio já na gravação
+    const job = row.id ? uploadOf(row.id) : null;
+    // Mudou a origem da aula enquanto o vídeo subia: o envio deixa de valer.
+    const dropJob = Boolean(job) && !sendVideo && (job.isNew
+      ? !mux
+      : (row.content_type || "video") !== (original?.content_type || "video") || row.video_provider !== original?.video_provider || videoUrl !== (original?.video_url || "").trim());
+    if (job?.isNew && !dropJob && !sendVideo) {
+      // segue como rascunho até o vídeo chegar; a escolha de publicar fica guardada no envio
+      payload.status = original.status;
+    }
 
     try {
       if (pdf) {
@@ -723,19 +740,16 @@ export default function LessonsPage() {
           Object.assign(payload, { mux_upload_id: null, mux_asset_id: null, mux_playback_id: null, mux_status: null, duration_seconds: null });
         }
       } else if (mux) {
-        payload.video_url = null;
-        if (file) {
+        if (!file) {
+          payload.video_url = null;
+        } else if (!original) {
           setPhase("Preparando envio...");
-          const upload = await createMuxUpload();
-          setPhase("Enviando vídeo ao Mux...");
-          setProgress(0);
-          await uploadFileToMux({ file, url: upload.url, onProgress: setProgress });
-          replacedAssetId = original?.mux_asset_id || null;
-          payload.mux_upload_id = upload.uploadId;
-          payload.mux_asset_id = null;
-          payload.mux_playback_id = null;
-          payload.mux_status = "processing";
-          payload.duration_seconds = null;
+          newUpload = await createMuxUpload();
+          Object.assign(payload, { video_url: null, mux_upload_id: newUpload.uploadId, mux_status: "uploading", status: "draft" });
+        } else {
+          // Troca de vídeo: a aula continua como está até o arquivo novo chegar (a fila atualiza depois).
+          delete payload.video_provider;
+          delete payload.content_type;
         }
       } else {
         payload.video_url = videoUrl;
@@ -778,6 +792,22 @@ export default function LessonsPage() {
 
       const saved = result.data;
 
+      if (sendVideo) {
+        enqueueUpload({
+          lessonId: saved.id,
+          title: saved.title,
+          file,
+          upload: newUpload,
+          isNew: !original || Boolean(job?.isNew),
+          publish: (!original || Boolean(job?.isNew)) && row.status === "published",
+          replacedAssetId: original?.mux_asset_id || null,
+        });
+      } else if (dropJob) {
+        dropUploads(saved.id);
+      } else if (job) {
+        updateUpload(saved.id, { title: saved.title, ...(job.isNew ? { publish: row.status === "published" } : {}) });
+      }
+
       // Em quais cursos a aula aparece (e em que posição de cada um)
       if (sharing) {
         const existing = links.filter((link) => link.lesson_id === saved.id);
@@ -805,10 +835,10 @@ export default function LessonsPage() {
 
       await load();
       setEditing(null);
-      const tail = pdf
+      const tail = sendVideo
+        ? `O vídeo está subindo em segundo plano.${!original && row.status === "published" ? " Ela publica sozinha quando o envio terminar." : ""}`
+        : pdf
         ? saved.status === "published" ? "O aluno já pode ler o PDF." : "Ela continua como rascunho."
-        : mux && file
-        ? "O vídeo está sendo processado no Mux."
         : saved.status === "published" ? "O aluno já pode vê-la." : "Ela continua como rascunho.";
       const where = sharing && selected.length > 1 ? ` Aparece em ${selected.length} cursos.` : "";
       notify("success", `Aula “${saved.title}” salva. ${tail}${where}`);
@@ -820,7 +850,6 @@ export default function LessonsPage() {
     } finally {
       setSaving(false);
       setPhase("");
-      setProgress(null);
     }
   };
 
@@ -832,6 +861,7 @@ export default function LessonsPage() {
     if (error) notify("error", `Erro ao alterar status: ${error.message}`);
     else {
       replaceLesson(data);
+      updateUpload(lesson.id, { publish: next === "published" });
       const shared = others.length ? ` Isso vale também para: ${others.map(titleOf).join(", ")}.` : "";
       notify("success", (next === "published" ? `“${lesson.title}” publicada.` : `“${lesson.title}” voltou para rascunho e saiu da área do aluno.`) + shared);
     }
@@ -872,6 +902,7 @@ export default function LessonsPage() {
     if (error) {
       notify("error", `Erro ao excluir: ${error.message}`);
     } else {
+      dropUploads(lesson.id);
       setAllLessons((current) => current.filter((item) => item.id !== lesson.id));
       setLinks((current) => current.filter((link) => link.lesson_id !== lesson.id));
       if (hasAsset) {
@@ -1066,6 +1097,7 @@ export default function LessonsPage() {
     const { error } = await supabase.from("product_lessons").update({ status }).in("id", ids);
     setBusyId(null);
     if (error) return notify("error", `Não foi possível alterar: ${error.message}`);
+    ids.forEach((id) => updateUpload(id, { publish: status === "published" }));
     setAllLessons((current) => current.map((item) => (ids.includes(item.id) ? { ...item, status } : item)));
     notify("success", status === "published" ? `${ids.length} publicada(s). O aluno já pode ver.` : `${ids.length} voltaram para rascunho e saíram da área do aluno.`);
     setSelected(new Set());
@@ -1336,7 +1368,9 @@ export default function LessonsPage() {
             const isPdf = lesson.content_type === "pdf";
             const mux = !isPdf && isMux(lesson);
             const published = lesson.status === "published";
+            const job = uploadOf(lesson.id);
             const waiting = mux && ["uploading", "processing"].includes(lesson.mux_status);
+            const sending = job ? (job.status === "queued" ? "Na fila de envio" : `Enviando ${job.progress}%`) : "";
             const courses = coursesOf(lesson.id);
             const others = courses.filter((courseId) => courseId !== productId);
             return (
@@ -1365,10 +1399,12 @@ export default function LessonsPage() {
                 </div>
 
                 <div className={`adm-lesson-thumb ${mux ? "is-mux" : ""}`}>
-                  {isPdf ? (
+                  {job ? (
+                    <span>{job.status === "queued" ? "Na fila" : `${job.progress}%`}</span>
+                  ) : isPdf ? (
                     <span>PDF</span>
                   ) : mux ? (
-                    <span>{waiting ? "Processando…" : lesson.mux_status === "errored" ? "Erro" : "Mux"}</span>
+                    <span>{lesson.mux_status === "uploading" ? "Sem vídeo" : waiting ? "Processando…" : lesson.mux_status === "errored" ? "Erro" : "Mux"}</span>
                   ) : id ? (
                     <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" />
                   ) : (
@@ -1390,7 +1426,9 @@ export default function LessonsPage() {
                   )}
                   <small>
                     {lesson.duration || "Sem duração"} ·{" "}
-                    {isPdf ? (lesson.attachment_file_name ? `PDF: ${lesson.attachment_file_name}` : "PDF sem arquivo") : mux ? (
+                    {job ? (
+                      <span className="adm-provider-tag is-uploading">{sending}{job.isNew && job.publish ? " · publica ao terminar" : ""}</span>
+                    ) : isPdf ? (lesson.attachment_file_name ? `PDF: ${lesson.attachment_file_name}` : "PDF sem arquivo") : mux ? (
                       <span className={`adm-provider-tag is-${lesson.mux_status || "none"}`}>{muxStatusLabels[lesson.mux_status] || "Mux"}</span>
                     ) : id ? "Vídeo do YouTube" : "Link fora do padrão do YouTube"}
                   </small>
@@ -1476,7 +1514,7 @@ export default function LessonsPage() {
           currentProductId={productId}
           saving={saving}
           phase={phase}
-          progress={progress}
+          sendingVideo={Boolean(editing.id && uploadOf(editing.id))}
           error={dialogError}
           onSave={saveLesson}
           onClose={() => setEditing(null)}

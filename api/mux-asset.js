@@ -17,6 +17,8 @@ export default handler(["GET", "DELETE", "POST"], async (req, res) => {
       method: "POST",
       body: {
         cors_origin: req.headers.origin || "*",
+        // O envio roda em segundo plano e pode esperar na fila: o endereço vale 24 h (o padrão do Mux é 1 h).
+        timeout: 24 * 60 * 60,
         new_asset_settings: { playback_policies: ["signed"], video_quality: "basic" },
       },
     });

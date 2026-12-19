@@ -53,13 +53,19 @@ export const deleteMuxAsset = (assetId) => api(`/api/mux-asset?assetId=${encodeU
 export const fetchMuxTokens = (lessonId) => api("/api/mux-token", { method: "POST", body: { lessonId } });
 
 // Envia o arquivo direto ao Mux em pedaços (retoma se a conexão cair).
-export async function uploadFileToMux({ file, url, onProgress }) {
+export async function uploadFileToMux({ file, url, onProgress, signal }) {
   const { createUpload } = await import("@mux/upchunk");
   return new Promise((resolve, reject) => {
     const upload = createUpload({ endpoint: url, file, chunkSize: 5120 });
     upload.on("progress", (event) => onProgress?.(Math.round(event.detail)));
     upload.on("error", (event) => reject(new MuxError("upload_failed", event.detail?.message || "Falha ao enviar o vídeo.")));
     upload.on("success", () => resolve());
+    const abort = () => {
+      upload.abort();
+      reject(new MuxError("cancelled", "Envio cancelado."));
+    };
+    if (signal?.aborted) abort();
+    else signal?.addEventListener("abort", abort, { once: true });
   });
 }
 

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cancelAllUploads, hasActiveUploads } from "../../services/uploadQueue";
+import UploadTray from "./UploadTray";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { icons } from "./AdminIcons";
@@ -142,6 +144,10 @@ export default function AdminLayout() {
   }, [open, close]);
 
   const exit = async () => {
+    if (hasActiveUploads()) {
+      if (!window.confirm("Há vídeo sendo enviado. Sair agora cancela o envio. Sair mesmo assim?")) return;
+      await cancelAllUploads();
+    }
     await signOut();
     navigate("/admin/login", { replace: true });
   };
@@ -225,6 +231,8 @@ export default function AdminLayout() {
         </div>
         <AdminNav onNavigate={close} onExit={exit} onPublicSite={goPublic} onMemberArea={goMemberArea} counts={counts} />
       </aside>
+
+      <UploadTray />
     </div>
   );
 }

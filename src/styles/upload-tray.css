@@ -1,0 +1,100 @@
+/* Quadro de envios de vídeo do painel. Fica abaixo das janelas (200) e do menu do celular (90),
+   para nunca cobrir o botão de salvar. */
+.adm-uploads {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  width: min(340px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid #cdd7e1;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--brand-text, #0b1b2d);
+  box-shadow: 0 14px 36px rgba(7, 20, 38, 0.22);
+}
+
+/* A barra de ações em lote ocupa o rodapé: o quadro sobe para não tampar os botões dela. */
+body:has(.adm-bulkbar) .adm-uploads {
+  bottom: 96px;
+}
+
+.adm-uploads-head {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 0;
+  background: var(--brand-navy, #071426);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.adm-uploads-head span {
+  font-size: 0.78rem;
+  color: #c3d0dc;
+}
+
+.adm-uploads ul {
+  max-height: min(320px, 45vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.adm-uploads li {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6ecf2;
+}
+
+.adm-uploads li strong {
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.adm-uploads li small {
+  font-size: 0.78rem;
+  color: var(--brand-text-soft, #53677b);
+}
+
+.adm-uploads li.is-failed small {
+  color: #a60d25;
+}
+
+.adm-uploads li div:last-child {
+  display: flex;
+  gap: 14px;
+}
+
+.adm-uploads li button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--brand-navy, #071426);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.adm-uploads p {
+  margin: 0;
+  padding: 9px 14px;
+  background: #f4f7fa;
+  font-size: 0.74rem;
+  color: var(--brand-text-soft, #53677b);
+}
+
+.adm-uploads button:focus-visible {
+  outline: 2px solid var(--brand-red, #d6152d);
+  outline-offset: 2px;
+}
