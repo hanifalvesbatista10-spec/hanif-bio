@@ -1,0 +1,101 @@
+/* Aluno: treino de questões (dentro da área de membros, usa os tokens --mb-*) */
+.pr-back {
+  justify-self: start;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--mb-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pr-card {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 20px;
+  border: 1px solid var(--mb-line);
+  border-radius: 16px;
+  background: var(--mb-surface);
+}
+.pr-card > * { min-width: 0; }
+.pr-card h2 { margin: 0; font-size: 1.05rem; color: var(--mb-navy); }
+.pr-card > .mb-btn { justify-self: start; }
+
+.pr-open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+.pr-set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pr-set legend { margin-bottom: 8px; padding: 0; font-weight: 800; color: var(--mb-navy); }
+
+.pr-topics { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.pr-topics label,
+.pr-options label,
+.pr-quantity label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--mb-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.pr-topics span,
+.pr-options span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pr-topics small { color: var(--mb-muted); }
+.pr-topics label.is-checked,
+.pr-options label.is-checked,
+.pr-quantity label.is-checked { border-color: var(--mb-navy); box-shadow: inset 0 0 0 1px var(--mb-navy); }
+.pr-card input { accent-color: var(--mb-red); }
+
+.pr-quantity { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-quantity label { min-width: 84px; justify-content: center; font-weight: 800; }
+
+.pr-note { margin: 0; color: var(--mb-muted); font-size: 0.88rem; }
+
+.pr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--mb-muted); font-size: 0.9rem; font-weight: 700; }
+.pr-progress { height: 6px; margin: 6px 0 14px; border-radius: 99px; background: var(--mb-line); overflow: hidden; }
+.pr-progress span { display: block; height: 100%; background: var(--mb-navy); transition: width 0.25s; }
+
+.pr-topic { color: var(--mb-muted); font-size: 0.82rem; font-weight: 800; }
+.pr-title { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; }
+.pr-desc { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.pr-image { max-width: 100%; height: auto; border-radius: 12px; }
+
+.pr-options { display: grid; gap: 8px; }
+.pr-options em { font-style: normal; font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+.pr-options label:has(input:disabled) { cursor: default; }
+.pr-options label.is-right { border-color: #137a4b; background: #eaf6ef; box-shadow: none; }
+.pr-options label.is-right em { color: #0f6b40; }
+.pr-options label.is-wrong { border-color: var(--mb-red); background: #fdecee; box-shadow: none; }
+.pr-options label.is-wrong em { color: #a80f22; }
+
+.pr-feedback { padding: 14px 16px; border-radius: 12px; }
+.pr-feedback.is-ok { background: #eaf6ef; }
+.pr-feedback.is-bad { background: #fdecee; }
+.pr-feedback p { margin: 6px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
+.pr-score { justify-items: center; text-align: center; }
+.pr-score strong { font-family: var(--font-display, inherit); font-size: 2.4rem; line-height: 1.1; color: var(--mb-navy); }
+.pr-score span { color: var(--mb-muted); }
+
+.pr-by-topic,
+.pr-wrong { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pr-by-topic li { display: flex; justify-content: space-between; gap: 12px; }
+.pr-wrong li { display: grid; gap: 4px; padding-top: 10px; border-top: 1px solid var(--mb-line); overflow-wrap: anywhere; }
+.pr-wrong span { color: var(--mb-muted); font-size: 0.9rem; }
+.pr-wrong .pr-right { color: #0f6b40; font-weight: 700; }
+.pr-wrong p { margin: 4px 0 0; white-space: pre-line; }
+
+.pr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.pr-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.pr-cta > div { display: grid; gap: 2px; }
+.pr-cta span { color: var(--mb-muted); font-size: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-progress span { transition: none; }
+}

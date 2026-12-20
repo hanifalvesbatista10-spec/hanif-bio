@@ -33,6 +33,7 @@ import StudentCertificatesPage from "./pages/student/StudentCertificatesPage";
 import StudentActivitiesPage from "./pages/student/StudentActivitiesPage";
 import StudentActivityPage from "./pages/student/StudentActivityPage";
 import StudentActivityResultPage from "./pages/student/StudentActivityResultPage";
+import StudentPracticePage from "./pages/student/StudentPracticePage";
 import StudentMyPerformancePage from "./pages/student/StudentMyPerformancePage";
 import MemberLayout from "./components/member/MemberLayout";
 import RecoverPasswordPage from "./pages/auth/RecoverPasswordPage";
@@ -53,6 +54,7 @@ const EventDetailPage = lazy(() => import("./pages/admin/EventDetailPage"));
 const FormsPage = lazy(() => import("./pages/admin/FormsPage"));
 const FormBuilderPage = lazy(() => import("./pages/admin/FormBuilderPage"));
 const FormResultsPage = lazy(() => import("./pages/admin/FormResultsPage"));
+const QuestionBankPage = lazy(() => import("./pages/admin/QuestionBankPage"));
 const PartnersPage = lazy(() => import("./pages/admin/PartnersPage"));
 const PartnerLayout = lazy(() => import("./components/partner/PartnerLayout"));
 const PartnerComparePage = lazy(() => import("./pages/partner/PartnerComparePage"));
@@ -283,6 +285,14 @@ export default function App() {
               }
             />
             <Route
+              path="banco-de-questoes"
+              element={
+                <Suspense fallback={<AdminFallback />}>
+                  <QuestionBankPage />
+                </Suspense>
+              }
+            />
+            <Route
               path="formularios/novo"
               element={
                 <Suspense fallback={<AdminFallback />}>
@@ -499,6 +509,7 @@ export default function App() {
           >
             <Route index element={<StudentCoursesPage />} />
             <Route path="atividades" element={<StudentActivitiesPage />} />
+            <Route path="treino" element={<StudentPracticePage />} />
             <Route path="desempenho" element={<StudentMyPerformancePage />} />
             <Route path="atividades/:slug" element={<StudentActivityPage />} />
             <Route path="atividades/:slug/resultado/:submissionId" element={<StudentActivityResultPage />} />

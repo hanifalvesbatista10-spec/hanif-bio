@@ -4,6 +4,7 @@ import { memberIcons as icons } from "../../components/member/MemberIcons";
 import { formatDateTime, formatScore, friendlyFormError, typeLabel } from "../../services/forms";
 import { supabase } from "../../services/supabase";
 import { ActivityTabs } from "./StudentMyPerformancePage";
+import "../../styles/practice.css";
 
 export function activityStatus(item) {
   const last = item.last;
@@ -37,6 +38,12 @@ export default function StudentActivitiesPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [canPractice, setCanPractice] = useState(false);
+
+  // o convite ao treino só aparece quando há questões (ou um treino aberto); sem o SQL 68 fica escondido
+  useEffect(() => {
+    supabase.rpc("practice_topics").then(({ data }) => setCanPractice(Boolean(data?.open || data?.topics?.length)));
+  }, []);
 
   useEffect(() => {
     supabase.rpc("form_list_for_student").then(({ data, error: rpcError }) => {
@@ -54,6 +61,16 @@ export default function StudentActivitiesPage() {
       </div>
 
       <ActivityTabs current="activities" />
+
+      {canPractice && (
+        <div className="pr-card pr-cta">
+          <div>
+            <strong>Treinar questões</strong>
+            <span>Monte seu próprio simulado por assunto, com a correção na hora.</span>
+          </div>
+          <Link className="mb-btn" to="/minha-area/treino">Montar treino</Link>
+        </div>
+      )}
 
       {error && <div className="mb-alert is-error" role="alert">{error}</div>}
 

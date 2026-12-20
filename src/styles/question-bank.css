@@ -1,0 +1,47 @@
+/* Painel: banco de questões (usa também forms-admin.css) */
+.qb .fa-toolbar { flex-wrap: wrap; }
+.qb .fa-toolbar select.fa-input { width: auto; max-width: 100%; }
+
+.qb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qb-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--fa-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.qb-list li > div:first-child { flex: 1 1 auto; min-width: 0; }
+.qb-list li > :last-child:not(:first-child) { flex: 0 0 auto; }
+.qb-list strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.qb-list small { display: block; margin-top: 3px; color: var(--fa-muted); overflow-wrap: anywhere; }
+.qb-list li.is-off strong { color: var(--fa-muted); }
+.qb-more { margin-top: 12px; }
+
+.qb-body { display: grid; gap: 14px; padding: 18px 22px; overflow-y: auto; overscroll-behavior: contain; }
+.qb-body > * { min-width: 0; }
+.qb-body .fa-q { border: 0; box-shadow: none; margin: 0; }
+.qb-body .fa-q-body { border: 0; padding: 0; }
+.qb-body .fa-link-btn { justify-self: start; }
+
+.qb-courses { margin: 0; padding: 12px 14px; border: 1px solid var(--fa-line); border-radius: 12px; min-width: 0; }
+.qb-courses legend { padding: 0 6px; font-weight: 800; font-size: 0.86rem; }
+.qb-courses-list { display: grid; gap: 6px; max-height: 180px; overflow-y: auto; }
+
+.qb-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qb-pick li { padding: 10px 12px; border: 1px solid var(--fa-line); border-radius: 12px; }
+.qb-pick li.is-off { opacity: 0.6; }
+.qb-pick .fa-check { align-items: flex-start; }
+.qb-pick .fa-check span { min-width: 0; overflow-wrap: anywhere; }
+.qb-pick small { display: block; color: var(--fa-muted); }
+
+.qb-rejected { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.86rem; }
+
+@media (max-width: 640px) {
+  .qb .fa-toolbar .fa-input,
+  .qb .fa-toolbar select.fa-input { width: 100%; }
+  .qb-list li { flex-direction: column; align-items: stretch; }
+  .qb-body { padding: 14px; }
+}

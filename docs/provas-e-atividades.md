@@ -88,3 +88,16 @@ QUESTÃO 2
   Mudou gabarito ou pontos? Use *Recalcular todas as notas*.
 - Envios de arquivo ficam em um espaço privado; só o aluno e o admin acessam.
 - O aluno com **uma só tentativa** que precisar refazer: exclua a resposta dele em Resultados.
+
+## Banco de questões e treino do aluno
+
+Antes de usar, rode `supabase/68_banco_de_questoes.sql` no SQL Editor do Supabase (pode rodar mais de uma vez).
+
+**Painel → Banco de questões.** É um acervo separado das provas. Três jeitos de alimentar:
+- **+ Nova questão**;
+- **Importar várias**, no mesmo formato de texto das provas (coloque `TEMA:` em cada uma ou escolha um tema para o lote);
+- **Copiar de uma prova.** O aluno passa a ver o gabarito dessas questões no treino.
+
+Entram múltipla escolha, várias corretas, verdadeiro ou falso e sim ou não. Toda questão tem **tema**. Sem curso marcado, vale para qualquer aluno com algum curso ativo. **Desativar** tira do sorteio sem apagar. A cópia não acompanha correções feitas depois na prova: edite também no banco.
+
+**Aluno → Atividades → Montar treino.** Escolhe os assuntos e 10, 20 ou 30 questões, vê a correção e o comentário a cada resposta e um resumo no final. Não vale nota nem certificado. Como o gabarito aparece na hora, quem treina muito acaba conhecendo o banco todo: não coloque nele questão de prova que ainda vai aplicar.

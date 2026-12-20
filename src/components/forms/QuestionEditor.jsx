@@ -1,6 +1,7 @@
 import RowActions from "../admin/RowActions";
 import { BLOCK_TYPES, blockLabel, canHavePoints, hasOptions, isManualType, isQuestion } from "../../services/forms";
 import { hasKey } from "../../services/formsImport";
+import { BANK_TYPES } from "../../services/bankModel";
 
 const GROUPS = ["Objetivas", "Você corrige", "Pesquisa", "Conteúdo"];
 
@@ -13,7 +14,7 @@ export function questionProblem(block) {
   return "";
 }
 
-function OptionsEditor({ block, onChange }) {
+function OptionsEditor({ block, onChange, bank }) {
   const multi = block.type === "multi_choice";
   const setOption = (index, value) => onChange({ options: block.options.map((option, i) => (i === index ? value : option)) });
   const remove = (index) => {
@@ -49,7 +50,7 @@ function OptionsEditor({ block, onChange }) {
         </div>
       ))}
       <button type="button" className="fa-link-btn" onClick={() => onChange({ options: [...block.options, ""] })} disabled={block.options.length >= 8}>+ Adicionar alternativa</button>
-      {multi && (
+      {multi && !bank && (
         <label className="fa-check">
           <input type="checkbox" checked={block.partial_credit} onChange={(event) => onChange({ partial_credit: event.target.checked })} />
           Dar nota parcial (cada acerto vale uma parte, cada erro desconta uma parte)
@@ -59,8 +60,8 @@ function OptionsEditor({ block, onChange }) {
   );
 }
 
-function AnswerEditor({ block, onChange }) {
-  if (hasOptions(block.type)) return <OptionsEditor block={block} onChange={onChange} />;
+function AnswerEditor({ block, onChange, bank }) {
+  if (hasOptions(block.type)) return <OptionsEditor block={block} onChange={onChange} bank={bank} />;
 
   if (block.type === "true_false" || block.type === "yes_no") {
     const choices = block.type === "true_false" ? ["Verdadeiro", "Falso"] : ["Sim", "Não"];
@@ -108,9 +109,11 @@ function AnswerEditor({ block, onChange }) {
 }
 
 // Editor de uma pergunta (ou bloco de conteúdo) do construtor de provas.
-export default function QuestionEditor({ block, index, total, number, open, onToggle, onChange, onMove, onDuplicate, onRemove, onUploadImage }) {
+// variant="bank": questão do banco de treino (só os tipos aceitos, sem pontos nem ações de ordem).
+export default function QuestionEditor({ block, index, total, number, open, onToggle, onChange, onMove, onDuplicate, onRemove, onUploadImage, variant = "form" }) {
+  const bank = variant === "bank";
   const question = isQuestion(block.type);
-  const problem = questionProblem(block);
+  const problem = bank ? "" : questionProblem(block);
   const setType = (type) => {
     const base = { type };
     if (hasOptions(type) && block.options.length < 2) base.options = ["", ""];
@@ -122,42 +125,46 @@ export default function QuestionEditor({ block, index, total, number, open, onTo
 
   return (
     <article className={`fa-q${open ? " is-open" : ""}${problem ? " has-problem" : ""}`}>
-      <header className="fa-q-head">
-        <button type="button" className="fa-q-toggle" onClick={onToggle} aria-expanded={open}>
-          <span className="fa-q-num">{question ? number : "•"}</span>
-          <span className="fa-q-title">{block.title.trim() || block.description.trim() || <em>Sem enunciado</em>}</span>
-          <span className="fa-q-meta">
-            {blockLabel(block.type)}
-            {canHavePoints(block.type) && Number(block.points) > 0 ? ` · ${Number(block.points)} pt` : ""}
-          </span>
-          {problem && <span className="fa-q-flag">{problem}</span>}
-          {block.annulled && <span className="fa-q-flag is-info">Anulada</span>}
-        </button>
-        <RowActions
-          label={`Ações da pergunta ${index + 1}`}
-          items={[
-            { label: "Mover para cima", onClick: () => onMove(-1), disabled: index === 0 },
-            { label: "Mover para baixo", onClick: () => onMove(1), disabled: index === total - 1 },
-            { label: "Duplicar pergunta", onClick: onDuplicate },
-            { label: "Excluir pergunta", danger: true, onClick: onRemove },
-          ]}
-        />
-      </header>
+      {!bank && (
+        <header className="fa-q-head">
+          <button type="button" className="fa-q-toggle" onClick={onToggle} aria-expanded={open}>
+            <span className="fa-q-num">{question ? number : "•"}</span>
+            <span className="fa-q-title">{block.title.trim() || block.description.trim() || <em>Sem enunciado</em>}</span>
+            <span className="fa-q-meta">
+              {blockLabel(block.type)}
+              {canHavePoints(block.type) && Number(block.points) > 0 ? ` · ${Number(block.points)} pt` : ""}
+            </span>
+            {problem && <span className="fa-q-flag">{problem}</span>}
+            {block.annulled && <span className="fa-q-flag is-info">Anulada</span>}
+          </button>
+          <RowActions
+            label={`Ações da pergunta ${index + 1}`}
+            items={[
+              { label: "Mover para cima", onClick: () => onMove(-1), disabled: index === 0 },
+              { label: "Mover para baixo", onClick: () => onMove(1), disabled: index === total - 1 },
+              { label: "Duplicar pergunta", onClick: onDuplicate },
+              { label: "Excluir pergunta", danger: true, onClick: onRemove },
+            ]}
+          />
+        </header>
+      )}
 
-      {open && (
+      {(bank || open) && (
         <div className="fa-q-body">
           <div className="fa-grid">
             <label className="fa-field">
               <span>Tipo</span>
               <select className="fa-input" value={block.type} onChange={(event) => setType(event.target.value)}>
-                {GROUPS.map((group) => (
-                  <optgroup key={group} label={group}>
-                    {BLOCK_TYPES.filter((item) => item.group === group).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-                  </optgroup>
-                ))}
+                {bank
+                  ? BLOCK_TYPES.filter((item) => BANK_TYPES.includes(item.value)).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)
+                  : GROUPS.map((group) => (
+                    <optgroup key={group} label={group}>
+                      {BLOCK_TYPES.filter((item) => item.group === group).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    </optgroup>
+                  ))}
               </select>
             </label>
-            {canHavePoints(block.type) && (
+            {!bank && canHavePoints(block.type) && (
               <label className="fa-field">
                 <span>Pontos</span>
                 <input className="fa-input" type="number" min="0" step="0.5" value={block.points} onChange={(event) => onChange({ points: event.target.value })} />
@@ -165,7 +172,7 @@ export default function QuestionEditor({ block, index, total, number, open, onTo
             )}
             {question && (
               <label className="fa-field">
-                <span>Tema</span>
+                <span>{bank ? "Tema (obrigatório)" : "Tema"}</span>
                 <input className="fa-input" list="fa-topics" value={block.topic} onChange={(event) => onChange({ topic: event.target.value })} placeholder="Ex.: RCP, Trauma" />
               </label>
             )}
@@ -174,7 +181,7 @@ export default function QuestionEditor({ block, index, total, number, open, onTo
             <label className="fa-field">
               <span>Subtema: a parte que a questão cobra (opcional)</span>
               <input className="fa-input" list="fa-subtopics" value={block.subtopic || ""} onChange={(event) => onChange({ subtopic: event.target.value })} placeholder="Ex.: B - Respiração, Compressões" />
-              <small>Com tema e subtema, a ficha do aluno mostra em quais partes ele mais erra.</small>
+              {!bank && <small>Com tema e subtema, a ficha do aluno mostra em quais partes ele mais erra.</small>}
             </label>
           )}
 
@@ -201,12 +208,12 @@ export default function QuestionEditor({ block, index, total, number, open, onTo
             </div>
           </div>
 
-          {question && <AnswerEditor block={block} onChange={onChange} />}
+          {question && <AnswerEditor block={block} onChange={onChange} bank={bank} />}
 
           {question && block.type !== "scale" && (
             <div className="fa-feedback">
               <label className="fa-field">
-                <span>{isManualType(block.type) ? "Resposta esperada ou critérios (o aluno vê depois da liberação)" : "Comentário da questão (o aluno vê depois da liberação)"}</span>
+                <span>{bank ? "Comentário da questão (o aluno vê logo depois de responder)" : isManualType(block.type) ? "Resposta esperada ou critérios (o aluno vê depois da liberação)" : "Comentário da questão (o aluno vê depois da liberação)"}</span>
                 <textarea className="fa-input" rows={3} value={block.feedback} onChange={(event) => onChange({ feedback: event.target.value })} placeholder="Explique por que a resposta é essa." />
               </label>
               <div className="fa-image-row">
@@ -221,7 +228,7 @@ export default function QuestionEditor({ block, index, total, number, open, onTo
             </div>
           )}
 
-          {question && (
+          {!bank && question && (
             <div className="fa-flags">
               <label className="fa-check">
                 <input type="checkbox" checked={block.required} onChange={(event) => onChange({ required: event.target.checked })} />
