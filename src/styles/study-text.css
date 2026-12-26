@@ -1,0 +1,41 @@
+/* Texto de um tema dos Estudos Guiados (área do aluno e prévia do painel) */
+.st-text {
+  color: var(--mb-text, #0b1b2d);
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.st-text > :first-child { margin-top: 0; }
+.st-text > :last-child { margin-bottom: 0; }
+.st-text h3,
+.st-text h4 {
+  color: var(--mb-navy, #071426);
+  font-family: var(--font-display, Inter, sans-serif);
+  line-height: 1.25;
+  text-wrap: balance;
+  scroll-margin-top: calc(var(--mb-top-h, 64px) + 12px);
+}
+.st-text h3 { margin: 32px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--mb-line, #e2e8ef); font-size: 1.3rem; }
+.st-text h4 { margin: 20px 0 6px; font-size: 1.05rem; }
+.st-text h3:focus { outline: none; }
+.st-text p { margin: 0 0 12px; }
+.st-text ul,
+.st-text ol { margin: 0 0 12px; padding-left: 1.4em; }
+.st-text li { margin: 4px 0; }
+.st-text li > ul,
+.st-text li > ol { margin: 4px 0 0; }
+.st-text a { color: var(--mb-navy, #071426); font-weight: 700; }
+.st-text hr { margin: 24px 0; border: 0; border-top: 1px solid var(--mb-line, #e2e8ef); }
+.st-text blockquote {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #eef2f7;
+}
+.st-table { margin: 0 0 14px; overflow-x: auto; border: 1px solid var(--mb-line, #e2e8ef); border-radius: 12px; }
+.st-table table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.st-table th,
+.st-table td { min-width: 110px; padding: 10px 12px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.st-table th { background: #eef2f7; color: var(--mb-navy, #071426); }
+.st-table tbody tr + tr td,
+.st-table thead + tbody tr td { border-top: 1px solid var(--mb-line, #e2e8ef); }

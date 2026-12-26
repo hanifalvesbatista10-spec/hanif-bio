@@ -34,6 +34,7 @@ import StudentActivitiesPage from "./pages/student/StudentActivitiesPage";
 import StudentActivityPage from "./pages/student/StudentActivityPage";
 import StudentActivityResultPage from "./pages/student/StudentActivityResultPage";
 import StudentPracticePage from "./pages/student/StudentPracticePage";
+import StudentStudyPage from "./pages/student/StudentStudyPage";
 import StudentMyPerformancePage from "./pages/student/StudentMyPerformancePage";
 import MemberLayout from "./components/member/MemberLayout";
 import RecoverPasswordPage from "./pages/auth/RecoverPasswordPage";
@@ -55,6 +56,8 @@ const FormsPage = lazy(() => import("./pages/admin/FormsPage"));
 const FormBuilderPage = lazy(() => import("./pages/admin/FormBuilderPage"));
 const FormResultsPage = lazy(() => import("./pages/admin/FormResultsPage"));
 const QuestionBankPage = lazy(() => import("./pages/admin/QuestionBankPage"));
+const StudyTopicsPage = lazy(() => import("./pages/admin/StudyTopicsPage"));
+const StudyTopicEditorPage = lazy(() => import("./pages/admin/StudyTopicEditorPage"));
 const PartnersPage = lazy(() => import("./pages/admin/PartnersPage"));
 const PartnerLayout = lazy(() => import("./components/partner/PartnerLayout"));
 const PartnerComparePage = lazy(() => import("./pages/partner/PartnerComparePage"));
@@ -293,6 +296,30 @@ export default function App() {
               }
             />
             <Route
+              path="estudos-guiados"
+              element={
+                <Suspense fallback={<AdminFallback />}>
+                  <StudyTopicsPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="estudos-guiados/novo"
+              element={
+                <Suspense fallback={<AdminFallback />}>
+                  <StudyTopicEditorPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="estudos-guiados/:id"
+              element={
+                <Suspense fallback={<AdminFallback />}>
+                  <StudyTopicEditorPage />
+                </Suspense>
+              }
+            />
+            <Route
               path="formularios/novo"
               element={
                 <Suspense fallback={<AdminFallback />}>
@@ -510,6 +537,7 @@ export default function App() {
             <Route index element={<StudentCoursesPage />} />
             <Route path="atividades" element={<StudentActivitiesPage />} />
             <Route path="treino" element={<StudentPracticePage />} />
+            <Route path="estudos" element={<StudentStudyPage />} />
             <Route path="desempenho" element={<StudentMyPerformancePage />} />
             <Route path="atividades/:slug" element={<StudentActivityPage />} />
             <Route path="atividades/:slug/resultado/:submissionId" element={<StudentActivityResultPage />} />

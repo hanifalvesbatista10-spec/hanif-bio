@@ -39,6 +39,7 @@ export const adminNavGroups = [
     items: [
       { to: "/admin/formularios", label: "Provas e atividades", icon: "forms", badgeKey: "formularios" },
       { to: "/admin/banco-de-questoes", label: "Banco de questões", icon: "forms" },
+      { to: "/admin/estudos-guiados", label: "Estudos Guiados", icon: "content" },
       { to: "/admin/desempenho", label: "Desempenho da turma", icon: "chart" },
       { to: "/admin/eventos", label: "Eventos e inscrições", icon: "events" },
       { to: "/admin/encontros", label: "Encontros ao vivo", icon: "events" },

@@ -7,12 +7,13 @@ import { memberIcons as icons } from "./MemberIcons";
 import useInstallApp from "./useInstallApp";
 import "../../styles/member-shell.css";
 
+// Cinco itens: é o que cabe no topo e na barra do celular. Configurações fica no menu da foto.
 const NAV = [
-  { to: "/minha-area", label: "Meus cursos", icon: "courses", match: (path) => path === "/minha-area" || path.startsWith("/minha-area/curso") },
+  { to: "/minha-area", label: "Meus cursos", short: "Cursos", icon: "courses", match: (path) => path === "/minha-area" || path.startsWith("/minha-area/curso") },
+  { to: "/minha-area/estudos", label: "Estudos Guiados", short: "Estudos", icon: "study", match: (path) => path.startsWith("/minha-area/estudos") },
   { to: "/minha-area/atividades", label: "Atividades", icon: "activities", match: (path) => path.startsWith("/minha-area/atividades") || path.startsWith("/minha-area/desempenho") || path.startsWith("/minha-area/treino") },
   { to: "/minha-area/consultoria", label: "Consultoria", icon: "calendar", match: (path) => path.startsWith("/minha-area/consultoria") },
   { to: "/minha-area/certificados", label: "Certificados", icon: "certificate", match: (path) => path.startsWith("/minha-area/certificados") },
-  { to: "/minha-area/configuracoes", label: "Configurações", icon: "settings", match: (path) => path.startsWith("/minha-area/configuracoes") },
 ];
 
 export function initialsOf(name = "") {
@@ -168,7 +169,7 @@ export default function MemberLayout() {
         {NAV.map((item) => (
           <NavLink key={item.to} to={item.to} end className={`mb-tab${item.match(location.pathname) ? " is-active" : ""}`}>
             {icons[item.icon]}
-            <span>{item.label}</span>
+            <span>{item.short || item.label}</span>
           </NavLink>
         ))}
       </nav>

@@ -14,6 +14,12 @@ export const memberIcons = {
       <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5v-15Z" />
     </Icon>
   ),
+  study: (
+    <Icon>
+      <path d="M6 3.5h11A1.5 1.5 0 0 1 18.5 5v15.5H7A1.5 1.5 0 0 1 5.5 19V4a.5.5 0 0 1 .5-.5Z" />
+      <path d="M5.5 19A1.5 1.5 0 0 1 7 17.5h11.5M12 7v6M9 10h6" />
+    </Icon>
+  ),
   certificate: (
     <Icon>
       <circle cx="12" cy="9" r="5.5" />

@@ -1,0 +1,77 @@
+/* Aluno: Estudos Guiados (dentro da área de membros, usa os tokens --mb-*) */
+.sg-search {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 22px;
+  padding: 0 16px;
+  border: 1px solid var(--mb-line);
+  border-radius: 12px;
+  background: var(--mb-surface);
+  color: var(--mb-text);
+  font: inherit;
+}
+
+.sg-group { margin-bottom: 26px; }
+.sg-group > h2 { margin: 0 0 10px; color: var(--mb-muted); font-size: 0.95rem; font-weight: 800; }
+.sg-group > ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sg-group > ul > li {
+  min-width: 0;
+  border: 1px solid var(--mb-line);
+  border-radius: 16px;
+  background: var(--mb-surface);
+}
+.sg-group > ul > li.is-open { border-color: var(--mb-navy); }
+
+.sg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--mb-navy);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-top: calc(var(--mb-top-h) + 12px);
+}
+.sg-head span { min-width: 0; overflow-wrap: anywhere; }
+.sg-head svg { flex: 0 0 auto; transition: transform 0.2s; }
+.sg-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+.sg-body { padding: 4px 18px 20px; border-top: 1px solid var(--mb-line); }
+
+.sg-index { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+.sg-index button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--mb-line);
+  border-radius: 10px;
+  background: #f4f6f9;
+  color: var(--mb-navy);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.sg-index button:hover { border-color: var(--mb-navy); }
+.sg-index + .st-text { margin-top: 12px; }
+.sg-body > .st-text:first-child { margin-top: 16px; }
+
+.sg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.sg-foot span { color: var(--mb-muted); font-size: 0.88rem; }
+.sg-foot .mb-btn { margin-left: auto; text-decoration: none; }
+
+.sg-note { margin: 14px 0 0; color: var(--mb-muted); }
+.sg-empty { color: var(--mb-muted); }
+.sg-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-head svg { transition: none; }
+}

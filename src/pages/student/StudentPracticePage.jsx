@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { memberIcons as icons } from "../../components/member/MemberIcons";
 import { friendlyFormError, seededShuffle } from "../../services/forms";
+import { searchKey } from "../../services/studyText";
 import { supabase } from "../../services/supabase";
 import "../../styles/practice.css";
 
@@ -28,6 +29,8 @@ export default function StudentPracticePage() {
   const [error, setError] = useState("");
   const [showResult, setShowResult] = useState(false);
   const questionRef = useRef(null);
+  const [params, setParams] = useSearchParams();
+  const wanted = params.get("tema"); // vindo de um tema dos Estudos Guiados
 
   const loadHome = async () => {
     try {
@@ -39,6 +42,14 @@ export default function StudentPracticePage() {
   };
 
   useEffect(() => { loadHome(); }, []);
+
+  // já deixa marcado o assunto que o aluno estava estudando (uma vez só)
+  useEffect(() => {
+    if (!wanted || !home) return;
+    const match = home.topics.find((entry) => searchKey(entry.name) === searchKey(wanted));
+    if (match) setChosenTopics([match.key]);
+    setParams({}, { replace: true });
+  }, [home]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const item = session?.items[index] || null;
 

@@ -1,0 +1,36 @@
+/* Painel: editor de um tema dos Estudos Guiados */
+.se-fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); align-items: start; margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+.se-fields > * { min-width: 0; }
+.se-title { grid-column: 1 / -1; }
+
+.se-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.se-tabs button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid #cfd8e2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--brand-navy, #071426);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.se-tabs button[aria-pressed="true"] { border-color: var(--brand-navy, #071426); background: var(--brand-navy, #071426); color: #fff; }
+
+.se-body {
+  display: block;
+  width: 100%;
+  min-height: 460px;
+  resize: vertical;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.se-help { margin: 8px 0 0; font-size: 0.82rem; line-height: 1.8; color: #53677b; }
+.se-help code { padding: 1px 5px; border-radius: 5px; background: #eef2f7; color: #0b1b2d; }
+
+.se-preview { max-width: 820px; padding: 20px; border: 1px solid #e2e8ef; border-radius: 14px; background: #fff; }
+
+.se-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.se-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.se a.fa-btn { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }

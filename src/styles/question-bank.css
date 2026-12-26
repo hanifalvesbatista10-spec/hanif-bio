@@ -19,6 +19,8 @@
 .qb-list small { display: block; margin-top: 3px; color: var(--fa-muted); overflow-wrap: anywhere; }
 .qb-list li.is-off strong { color: var(--fa-muted); }
 .qb-more { margin-top: 12px; }
+.qb-group { margin: 18px 0 8px; font-size: 0.95rem; color: var(--fa-muted); }
+.qb a.fa-btn { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
 
 .qb-body { display: grid; gap: 14px; padding: 18px 22px; overflow-y: auto; overscroll-behavior: contain; }
 .qb-body > * { min-width: 0; }
