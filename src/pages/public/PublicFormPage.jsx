@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import FormRunner from "../../components/forms/FormRunner";
+import NumberPicker from "../../components/forms/NumberPicker";
 import { enterExamFullscreen } from "../../components/forms/useExamGuard";
 import { formatScore, typeLabel } from "../../services/forms";
 import { supabase } from "../../services/supabase";
@@ -22,6 +23,9 @@ export default function PublicFormPage() {
 
   const [savedToken, setSavedToken] = useState(null); // código do resultado da última resposta enviada neste aparelho
   const [copied, setCopied] = useState(false);
+
+  const [sentGame, setSentGame] = useState(null); // volante: { name, game } do último envio
+  const [lastName, setLastName] = useState("");
 
   const startKey = (formId) => `fx-pub-start-${formId}`;
   const resultKey = (formId) => `fx-pub-result-${formId}`;
@@ -117,6 +121,35 @@ export default function PublicFormPage() {
   if (loading) return <main className="pf-state">Carregando...</main>;
   if (!form) return <main className="pf-state"><h1>Indisponível</h1><p>{message}</p></main>;
   if (form.audience === "students") return <Navigate to={`/minha-area/atividades/${form.slug}`} replace />;
+
+  // volante (6 números): tela própria, sem nota nem link de resultado; dá para mandar outro jogo em seguida
+  if (form.settings?.layout === "numbers") {
+    const sendGame = async (answers, { name, game }) => {
+      const ok = await send(answers, { identity: { name, email: "" } });
+      if (!ok) return;
+      setSentGame({ name, game });
+      setLastName(name);
+    };
+    return (
+      <main className="pf-page">
+        <div className="pf-shell pf-shell-narrow">
+          <header className="pf-hero">
+            <h1>{form.title}</h1>
+            {form.description && <p>{form.description}</p>}
+          </header>
+          {sentGame ? (
+            <div className="pf-success" role="status">
+              <h2>Jogo enviado, {sentGame.name}!</h2>
+              <p className="np-sent">{sentGame.game}</p>
+              <button type="button" className="np-send" onClick={() => setSentGame(null)}>Mandar outro jogo</button>
+            </div>
+          ) : (
+            <NumberPicker blocks={blocks} onSubmit={sendGame} sending={sending} error={message} initialName={lastName} />
+          )}
+        </div>
+      </main>
+    );
+  }
 
   if (result) {
     const showScore = Boolean(form.settings?.show_score) && !result.pending_manual && Number(result.max_score) > 0;

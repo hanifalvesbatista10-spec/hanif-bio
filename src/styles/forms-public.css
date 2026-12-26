@@ -199,3 +199,28 @@
 .pf-link-copy:hover {
   background: #b30f24;
 }
+
+/* Volante de 6 números */
+.pf-shell-narrow { width: min(560px, calc(100% - 24px)); }
+
+.np { display: grid; gap: 16px; padding: 22px 18px; border: 1px solid #dfe6ee; border-radius: 18px; background: #fff; }
+.np-name { display: grid; gap: 6px; font-weight: 700; }
+.np-name input { min-height: 48px; padding: 10px 14px; border: 1px solid #ccd6e0; border-radius: 11px; font: inherit; }
+.np-count { margin: 0; min-height: 1.5em; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
+.np-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.np-grid button { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid #ccd6e0; border-radius: 50%; background: #fff; color: #071426; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.np-grid button.is-chosen { border-color: #071426; background: #071426; color: #fff; }
+.np-grid button:disabled { opacity: 0.35; cursor: default; }
+.np-error { padding: 10px 14px; border-radius: 11px; background: #fdecee; color: #9b0f23; font-weight: 700; }
+.np-actions { display: flex; gap: 10px; }
+.np-send, .np-clear { min-height: 52px; padding: 0 22px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.np-send { flex: 1; border: 0; background: #d6152d; color: #fff; }
+.np-send:hover { background: #b30f24; }
+.np-clear { border: 1px solid #ccd6e0; background: #fff; color: #071426; }
+.np-send:disabled, .np-clear:disabled { opacity: 0.55; cursor: default; }
+.np-sent { margin: 14px 0 22px !important; color: #071426 !important; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pf-success .np-send { width: 100%; }
+
+@media (max-width: 520px) {
+  .np-grid { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+}
