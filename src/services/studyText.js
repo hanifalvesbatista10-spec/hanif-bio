@@ -1,5 +1,5 @@
 // Estudos Guiados: regras sem tela e sem banco. O texto de um tema é escrito num campo só, com marcações simples
-// (## título, - lista, 1. passos, **negrito**, | tabela |), e vira blocos aqui. Nada de HTML: a tela monta elementos.
+// (## título, - lista, 1. passos, **negrito**, | tabela |, ![legenda](imagem)), e vira blocos aqui. Nada de HTML: a tela monta elementos.
 
 export const STUDY_CATEGORIES = ["Clínico", "Trauma", "Procedimentos", "Pediatria", "Obstetrícia"];
 
@@ -40,6 +40,8 @@ export const STUDY_TEMPLATE = `## Resumo
 const HEADING = /^(#{1,3})\s+(.*)$/;
 const LIST_ITEM = /^(\s*)([-*•]|\d+[.)])\s+(.*)$/;
 const TABLE_DIVIDER = /^\|?[\s:|-]+\|?$/;
+// imagem numa linha só: ![legenda](endereço). Só arquivo do próprio site (/...) ou https; o resto continua como texto.
+const IMAGE = /^!\[([^\]]*)\]\(((?:\/(?![\/\\])|https:\/\/)[^\s)]+)\)$/;
 
 const cells = (line) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
 
@@ -65,6 +67,9 @@ export function parseStudyText(source) {
     }
 
     if (/^(-{3,}|\*{3,})$/.test(trimmed)) { blocks.push({ type: "hr" }); index += 1; continue; }
+
+    const image = trimmed.match(IMAGE);
+    if (image) { blocks.push({ type: "img", alt: image[1].trim(), src: image[2] }); index += 1; continue; }
 
     if (trimmed.startsWith("|")) {
       const rows = [];
@@ -111,7 +116,7 @@ export function parseStudyText(source) {
     const paragraph = [];
     while (index < lines.length) {
       const text = lines[index].trim();
-      if (!text || HEADING.test(text) || text.startsWith("|") || text.startsWith(">") || LIST_ITEM.test(lines[index])) break;
+      if (!text || HEADING.test(text) || text.startsWith("|") || text.startsWith(">") || IMAGE.test(text) || LIST_ITEM.test(lines[index])) break;
       paragraph.push(text);
       index += 1;
     }

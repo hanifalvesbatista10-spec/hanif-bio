@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 304" role="img" aria-label="Costas com o ponto dos golpes entre as escápulas" font-family="Inter, Segoe UI, Arial, sans-serif" fill="#071426">
+<rect width="360" height="304" fill="#ffffff"/>
+<circle cx="180" cy="42" r="30" fill="#f3d3bd" stroke="#8a5a44" stroke-width="2"/>
+<path d="M166,68 L166,86 C140,92 112,96 96,112 C84,126 82,160 84,196 L98,198 C100,172 104,152 112,142 L120,206 C122,236 116,262 112,296 L248,296 C244,262 238,236 240,206 L248,142 C256,152 260,172 262,198 L276,196 C278,160 276,126 264,112 C248,96 220,92 194,86 L194,68" fill="#f3d3bd" stroke="#8a5a44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<line x1="180" y1="76" x2="180" y2="290" stroke="#8a5a44" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 6"/>
+<path d="M128,128 C146,122 160,126 162,138 L150,184 C136,180 126,156 128,128 Z" fill="#e9bfa4" stroke="#8a5a44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M232,128 C214,122 200,126 198,138 L210,184 C224,180 234,156 232,128 Z" fill="#e9bfa4" stroke="#8a5a44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="180" cy="150" r="20" fill="#c81e2b" fill-opacity="0.22" stroke="#c81e2b" stroke-width="3"/>
+<path d="M300,88 L206,136 M222,118 L204,137 L230,141" fill="none" stroke="#c81e2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="352" y="70" font-size="14" text-anchor="end" font-weight="700" fill="#c81e2b">5 golpes aqui</text>
+<text x="352" y="86" font-size="12" text-anchor="end" font-weight="400" fill="#071426">com a base da mão</text>
+<text x="8" y="232" font-size="13" text-anchor="start" font-weight="400" fill="#071426">escápula</text>
+<line x1="62" y1="224" x2="136" y2="168" stroke="#071426" stroke-width="1.2" stroke-linecap="round" />
+</svg>

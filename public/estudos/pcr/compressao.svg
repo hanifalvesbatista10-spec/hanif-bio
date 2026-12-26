@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 516" width="360" height="516" role="img" aria-label="Posição das mãos e profundidade das compressões" font-family="Inter, Segoe UI, Arial, sans-serif" fill="#071426">
+<rect width="360" height="516" fill="#ffffff"/>
+<text x="180" y="18" font-size="14" text-anchor="middle" font-weight="700" fill="#071426">Onde apoiar as mãos</text>
+<g transform="translate(0,14) scale(0.9)">
+<circle cx="180" cy="42" r="30" fill="#f3d3bd" stroke="#8a5a44" stroke-width="2" />
+<path d="M166,68 L166,86 C140,92 112,96 96,112 C84,126 82,160 84,196 L98,198 C100,172 104,152 112,142 L120,206 C122,236 116,262 112,296 L248,296 C244,262 238,236 240,206 L248,142 C256,152 260,172 262,198 L276,196 C278,160 276,126 264,112 C248,96 220,92 194,86 L194,68" fill="#f3d3bd" stroke="#8a5a44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M168,106 L192,106 L189,176 L171,176 Z" fill="#ffffff" stroke="#8a5a44" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="146" cy="142" r="3.5" fill="#8a5a44" stroke="none" stroke-width="2" />
+<circle cx="214" cy="142" r="3.5" fill="#8a5a44" stroke="none" stroke-width="2" />
+<rect x="164" y="138" width="32" height="30" rx="8" fill="rgba(27,127,75,0.25)" stroke="#1b7f4b" stroke-width="3" />
+<line x1="286" y1="118" x2="198" y2="148" stroke="#1b7f4b" stroke-width="2.5" stroke-linecap="round" />
+<text x="356" y="96" font-size="14" text-anchor="end" font-weight="700" fill="#1b7f4b">centro do tórax,</text>
+<text x="356" y="113" font-size="13" text-anchor="end" font-weight="400" fill="#071426">sobre o esterno</text>
+</g>
+<line x1="12" y1="300" x2="348" y2="300" stroke="#d5dde6" stroke-width="1" stroke-linecap="round" />
+<text x="180" y="322" font-size="14" text-anchor="middle" font-weight="700" fill="#071426">Como comprimir (vista de lado)</text>
+<line x1="146" y1="348" x2="184" y2="348" stroke="#071426" stroke-width="9" stroke-linecap="round" />
+<line x1="157" y1="348" x2="157" y2="430" stroke="#071426" stroke-width="7" stroke-linecap="round" />
+<line x1="173" y1="348" x2="173" y2="430" stroke="#071426" stroke-width="7" stroke-linecap="round" />
+<rect x="140" y="430" width="50" height="20" rx="9" fill="#f3d3bd" stroke="#8a5a44" stroke-width="2" />
+<path d="M60,456 C120,448 150,450 165,450 C182,450 214,448 290,456 L290,486 L60,486 Z" fill="#f3d3bd" stroke="#8a5a44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<line x1="30" y1="488" x2="330" y2="488" stroke="#071426" stroke-width="3" stroke-linecap="round" />
+<path d="M214,384 L214,444 M206,432 L214,446 L222,432" fill="none" stroke="#c81e2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="356" y="394" font-size="15" text-anchor="end" font-weight="700" fill="#c81e2b">5 a 6 cm</text>
+<text x="356" y="411" font-size="12" text-anchor="end" font-weight="400" fill="#071426">para baixo</text>
+<text x="4" y="380" font-size="13" text-anchor="start" font-weight="700" fill="#071426">braços</text>
+<text x="4" y="395" font-size="13" text-anchor="start" font-weight="700" fill="#071426">esticados</text>
+<line x1="62" y1="384" x2="150" y2="384" stroke="#071426" stroke-width="1.2" stroke-linecap="round" />
+<text x="180" y="508" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">100 a 120 por minuto, deixando o tórax voltar</text>
+</svg>

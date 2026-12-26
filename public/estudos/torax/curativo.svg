@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 274" width="360" height="274" role="img" aria-label="Curativo de três pontos na ferida aberta do tórax" font-family="Inter, Segoe UI, Arial, sans-serif" fill="#071426">
+<rect width="360" height="274" fill="#ffffff"/>
+<g transform="translate(4,0) scale(1)">
+<text x="86" y="18" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">Quando inspira</text>
+<rect x="14" y="150" width="144" height="46" rx="8" fill="#f3d3bd" stroke="#8a5a44" stroke-width="1.5" />
+<rect x="70" y="150" width="32" height="46" rx="0" fill="#ffffff" stroke="#8a5a44" stroke-width="1.5" />
+<text x="86" y="188" font-size="10" text-anchor="middle" font-weight="400" fill="#53677b">ferida</text>
+<rect x="38" y="132" width="96" height="16" rx="3" fill="#dbeafe" stroke="#1f5f99" stroke-width="2" />
+<rect x="32" y="130" width="12" height="20" rx="2" fill="#e8b44a" stroke="#071426" stroke-width="1" />
+<rect x="128" y="130" width="12" height="20" rx="2" fill="#e8b44a" stroke="#071426" stroke-width="1" />
+<path d="M86,70 L86,118 M76,106 L86,120 L96,106" fill="none" stroke="#c81e2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<line x1="60" y1="126" x2="112" y2="126" stroke="#c81e2b" stroke-width="4" stroke-linecap="round" />
+<text x="86" y="58" font-size="13" text-anchor="middle" font-weight="700" fill="#c81e2b">ar não entra</text>
+<text x="86" y="220" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">o plástico gruda</text>
+<text x="86" y="235" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">e fecha a ferida</text>
+</g>
+<g transform="translate(184,0) scale(1)">
+<text x="86" y="18" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">Quando expira</text>
+<rect x="14" y="150" width="144" height="46" rx="8" fill="#f3d3bd" stroke="#8a5a44" stroke-width="1.5" />
+<rect x="70" y="150" width="32" height="46" rx="0" fill="#ffffff" stroke="#8a5a44" stroke-width="1.5" />
+<text x="86" y="188" font-size="10" text-anchor="middle" font-weight="400" fill="#53677b">ferida</text>
+<rect x="38" y="132" width="96" height="16" rx="3" fill="#dbeafe" stroke="#1f5f99" stroke-width="2" />
+<rect x="32" y="130" width="12" height="20" rx="2" fill="#e8b44a" stroke="#071426" stroke-width="1" />
+
+<path d="M86,170 C86,120 118,150 160,112 M146,112 L161,111 L157,126" fill="none" stroke="#1b7f4b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="132" y="92" font-size="13" text-anchor="middle" font-weight="700" fill="#1b7f4b">ar sai</text>
+<text x="86" y="220" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">o lado sem fita abre</text>
+<text x="86" y="235" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">e solta o ar</text>
+</g>
+<line x1="180" y1="14" x2="180" y2="236" stroke="#d5dde6" stroke-width="1" stroke-linecap="round" />
+<text x="180" y="262" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">Fita em três lados. O quarto fica solto.</text>
+</svg>

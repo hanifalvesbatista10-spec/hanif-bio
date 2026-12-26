@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 332" role="img" aria-label="Comparação entre engolir certo e engasgar" font-family="Inter, Segoe UI, Arial, sans-serif" fill="#071426">
+<rect width="360" height="332" fill="#ffffff"/>
+<g transform="translate(4,0)"><text x="86" y="24" font-size="14" text-anchor="middle" font-weight="700" fill="#071426">Engolindo certo</text>
+<path d="M56,44 L116,44 L116,96 L56,96 Z" fill="#f6dcd8" stroke="#a9645c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56,96 L86,96 L74,128 L74,246 L40,246 L40,124 Z" fill="#dbeafe" stroke="#1f5f99" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M86,96 L116,96 L134,124 L134,246 L104,246 L104,128 Z" fill="#f7e5c6" stroke="#96692f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<line x1="44" y1="158" x2="70" y2="158" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="176" x2="70" y2="176" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="194" x2="70" y2="194" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="212" x2="70" y2="212" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="230" x2="70" y2="230" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<text x="86" y="60" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">garganta</text>
+<text x="57" y="264" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">traqueia</text>
+<text x="57" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="#071426">do ar</text>
+<text x="119" y="264" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">esôfago</text>
+<text x="119" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="#071426">da comida</text>
+<path d="M87,96 L52,101" fill="none" stroke="#071426" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="119" cy="168" r="11" fill="#8a4b1f"/>
+<path d="M119,188 L119,224 M112,216 L119,225 L126,216" fill="none" stroke="#96692f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="6" y="80" font-size="12" text-anchor="start" font-weight="400" fill="#071426">epiglote</text>
+<line x1="30" y1="84" x2="58" y2="98" stroke="#071426" stroke-width="1.2" stroke-linecap="round" />
+<text x="86" y="306" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">A epiglote fecha a</text>
+<text x="86" y="321" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">entrada do ar.</text></g>
+<line x1="180" y1="14" x2="180" y2="320" stroke="#d5dde6" stroke-width="1" stroke-linecap="round" />
+<g transform="translate(184,0)"><text x="86" y="24" font-size="14" text-anchor="middle" font-weight="700" fill="#c81e2b">Engasgo</text>
+<path d="M56,44 L116,44 L116,96 L56,96 Z" fill="#f6dcd8" stroke="#a9645c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M56,96 L86,96 L74,128 L74,246 L40,246 L40,124 Z" fill="#dbeafe" stroke="#1f5f99" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M86,96 L116,96 L134,124 L134,246 L104,246 L104,128 Z" fill="#f7e5c6" stroke="#96692f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<line x1="44" y1="158" x2="70" y2="158" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="176" x2="70" y2="176" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="194" x2="70" y2="194" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="212" x2="70" y2="212" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<line x1="44" y1="230" x2="70" y2="230" stroke="#1f5f99" stroke-width="2" stroke-linecap="round" />
+<text x="86" y="60" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">garganta</text>
+<text x="57" y="264" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">traqueia</text>
+<text x="57" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="#071426">do ar</text>
+<text x="119" y="264" font-size="13" text-anchor="middle" font-weight="700" fill="#071426">esôfago</text>
+<text x="119" y="280" font-size="11" text-anchor="middle" font-weight="400" fill="#071426">da comida</text>
+<path d="M87,96 L79,73" fill="none" stroke="#071426" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="62" cy="116" r="15" fill="#8a4b1f" stroke="#c81e2b" stroke-width="3"/>
+<path d="M48,142 L66,160 M66,142 L48,160" fill="none" stroke="#c81e2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<text x="4" y="82" font-size="12" text-anchor="start" font-weight="400" fill="#071426">epiglote</text>
+<line x1="38" y1="86" x2="80" y2="80" stroke="#071426" stroke-width="1.2" stroke-linecap="round" />
+<text x="86" y="306" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">O alimento entra na</text>
+<text x="86" y="321" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">via do ar e tampa.</text></g>
+</svg>

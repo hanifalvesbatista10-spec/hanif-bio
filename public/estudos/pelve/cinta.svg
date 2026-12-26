@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 648" width="360" height="648" role="img" aria-label="Posição certa e errada da cinta pélvica" font-family="Inter, Segoe UI, Arial, sans-serif" fill="#071426">
+<rect width="360" height="648" fill="#ffffff"/>
+<text x="180" y="22" font-size="14" text-anchor="middle" font-weight="700" fill="#1b7f4b">Certo: sobre os trocânteres maiores</text>
+<g transform="translate(0,26) scale(1)">
+<path d="M164,104 C150,66 104,44 68,60 C40,74 40,114 64,138 C82,156 100,160 112,178 L140,166 C146,142 158,128 164,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M196,104 C210,66 256,44 292,60 C320,74 320,114 296,138 C278,156 260,160 248,178 L220,166 C214,142 202,128 196,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M156,86 L204,86 L192,150 L180,170 L168,150 Z" fill="#e6d5b0" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112,178 C128,182 150,188 176,194 L176,214 C160,212 148,224 138,230 C118,234 100,216 102,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C232,182 210,188 184,194 L184,214 C200,212 212,224 222,230 C242,234 260,216 258,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="130" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<circle cx="230" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<rect x="176" y="193" width="8" height="22" rx="2" fill="#1f5f99" stroke="none" stroke-width="1.5" />
+<path d="M112,178 C92,170 72,176 66,192 C56,200 54,214 66,224 L76,280 L100,280 L94,226 L110,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C268,170 288,176 294,192 C304,200 306,214 294,224 L284,280 L260,280 L266,226 L250,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="108" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<circle cx="252" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<rect x="52" y="176" width="256" height="34" rx="8" fill="#1b7f4b" stroke="#071426" stroke-width="2" fill-opacity="0.75"/>
+<rect x="166" y="183" width="28" height="20" rx="3" fill="#ffffff" stroke="#071426" stroke-width="1.5" />
+</g>
+<line x1="14" y1="330" x2="346" y2="330" stroke="#d5dde6" stroke-width="1" stroke-linecap="round" />
+<text x="180" y="356" font-size="14" text-anchor="middle" font-weight="700" fill="#c81e2b">Errado: sobre as cristas ilíacas</text>
+<g transform="translate(0,360) scale(1)">
+<path d="M164,104 C150,66 104,44 68,60 C40,74 40,114 64,138 C82,156 100,160 112,178 L140,166 C146,142 158,128 164,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M196,104 C210,66 256,44 292,60 C320,74 320,114 296,138 C278,156 260,160 248,178 L220,166 C214,142 202,128 196,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M156,86 L204,86 L192,150 L180,170 L168,150 Z" fill="#e6d5b0" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112,178 C128,182 150,188 176,194 L176,214 C160,212 148,224 138,230 C118,234 100,216 102,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C232,182 210,188 184,194 L184,214 C200,212 212,224 222,230 C242,234 260,216 258,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="130" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<circle cx="230" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<rect x="176" y="193" width="8" height="22" rx="2" fill="#1f5f99" stroke="none" stroke-width="1.5" />
+<path d="M112,178 C92,170 72,176 66,192 C56,200 54,214 66,224 L76,280 L100,280 L94,226 L110,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C268,170 288,176 294,192 C304,200 306,214 294,224 L284,280 L260,280 L266,226 L250,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="108" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<circle cx="252" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<rect x="52" y="66" width="256" height="34" rx="8" fill="#c81e2b" stroke="#071426" stroke-width="2" fill-opacity="0.75"/>
+<rect x="166" y="73" width="28" height="20" rx="3" fill="#ffffff" stroke="#071426" stroke-width="1.5" />
+<path d="M300,30 L340,66 M340,30 L300,66" fill="none" stroke="#c81e2b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+</svg>

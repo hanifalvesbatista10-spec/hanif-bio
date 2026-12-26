@@ -210,7 +210,7 @@ export default function StudyTopicEditorPage() {
         <>
           <textarea className="fa-input se-body" value={form.body} onChange={change("body")} aria-label="Texto do tema" spellCheck="true" readOnly={busy} />
           <p className="se-help">
-            <code>## Título</code> abre uma parte (entra no índice). <code>### Subtítulo</code>, <code>- item</code>, <code>1. passo</code>, <code>**negrito**</code>, <code>&gt; destaque</code>. Tabela: <code>| coluna | coluna |</code> e, na linha de baixo, <code>|---|---|</code>.
+            <code>## Título</code> abre uma parte (entra no índice). <code>### Subtítulo</code>, <code>- item</code>, <code>1. passo</code>, <code>**negrito**</code>, <code>&gt; destaque</code>, <code>![legenda](/caminho-da-imagem)</code>. Tabela: <code>| coluna | coluna |</code> e, na linha de baixo, <code>|---|---|</code>.
           </p>
         </>
       ) : (

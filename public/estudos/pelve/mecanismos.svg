@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 596" width="360" height="596" role="img" aria-label="Três mecanismos de fratura da pelve" font-family="Inter, Segoe UI, Arial, sans-serif" fill="#071426">
+<rect width="360" height="596" fill="#ffffff"/>
+<text x="180" y="22" font-size="15" text-anchor="middle" font-weight="700" fill="#071426">Anteroposterior (APC)</text>
+<g transform="translate(90,22) scale(0.5)">
+<path d="M164,104 C150,66 104,44 68,60 C40,74 40,114 64,138 C82,156 100,160 112,178 L140,166 C146,142 158,128 164,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M196,104 C210,66 256,44 292,60 C320,74 320,114 296,138 C278,156 260,160 248,178 L220,166 C214,142 202,128 196,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M156,86 L204,86 L192,150 L180,170 L168,150 Z" fill="#e6d5b0" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112,178 C128,182 150,188 176,194 L176,214 C160,212 148,224 138,230 C118,234 100,216 102,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C232,182 210,188 184,194 L184,214 C200,212 212,224 222,230 C242,234 260,216 258,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="130" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<circle cx="230" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<rect x="176" y="193" width="8" height="22" rx="2" fill="#1f5f99" stroke="none" stroke-width="1.5" />
+<path d="M112,178 C92,170 72,176 66,192 C56,200 54,214 66,224 L76,280 L100,280 L94,226 L110,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C268,170 288,176 294,192 C304,200 306,214 294,224 L284,280 L260,280 L266,226 L250,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="108" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<circle cx="252" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<path d="M168,200 L110,204 M126,188 L108,204 L128,218" fill="none" stroke="#c81e2b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M192,200 L250,204 M234,188 L252,204 L232,218" fill="none" stroke="#c81e2b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="180" y="180" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">força de frente para trás,</text>
+<text x="180" y="194" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">o anel se abre como um livro</text>
+<line x1="14" y1="200" x2="346" y2="200" stroke="#d5dde6" stroke-width="1" stroke-linecap="round" />
+<text x="180" y="218" font-size="15" text-anchor="middle" font-weight="700" fill="#071426">Lateral (LC)</text>
+<g transform="translate(90,218) scale(0.5)">
+<path d="M164,104 C150,66 104,44 68,60 C40,74 40,114 64,138 C82,156 100,160 112,178 L140,166 C146,142 158,128 164,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M196,104 C210,66 256,44 292,60 C320,74 320,114 296,138 C278,156 260,160 248,178 L220,166 C214,142 202,128 196,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M156,86 L204,86 L192,150 L180,170 L168,150 Z" fill="#e6d5b0" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112,178 C128,182 150,188 176,194 L176,214 C160,212 148,224 138,230 C118,234 100,216 102,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C232,182 210,188 184,194 L184,214 C200,212 212,224 222,230 C242,234 260,216 258,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="130" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<circle cx="230" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<rect x="176" y="193" width="8" height="22" rx="2" fill="#1f5f99" stroke="none" stroke-width="1.5" />
+<path d="M112,178 C92,170 72,176 66,192 C56,200 54,214 66,224 L76,280 L100,280 L94,226 L110,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C268,170 288,176 294,192 C304,200 306,214 294,224 L284,280 L260,280 L266,226 L250,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="108" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<circle cx="252" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<path d="M6,110 L56,110 M40,92 L60,110 L40,128" fill="none" stroke="#c81e2b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="180" y="376" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">força de lado,</text>
+<text x="180" y="390" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">uma metade é empurrada para dentro</text>
+<line x1="14" y1="396" x2="346" y2="396" stroke="#d5dde6" stroke-width="1" stroke-linecap="round" />
+<text x="180" y="414" font-size="15" text-anchor="middle" font-weight="700" fill="#071426">Cisalhamento vertical (VS)</text>
+<g transform="translate(90,414) scale(0.5)">
+<path d="M164,104 C150,66 104,44 68,60 C40,74 40,114 64,138 C82,156 100,160 112,178 L140,166 C146,142 158,128 164,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M196,104 C210,66 256,44 292,60 C320,74 320,114 296,138 C278,156 260,160 248,178 L220,166 C214,142 202,128 196,104 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M156,86 L204,86 L192,150 L180,170 L168,150 Z" fill="#e6d5b0" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M112,178 C128,182 150,188 176,194 L176,214 C160,212 148,224 138,230 C118,234 100,216 102,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C232,182 210,188 184,194 L184,214 C200,212 212,224 222,230 C242,234 260,216 258,196 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="130" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<circle cx="230" cy="210" r="13" fill="#ffffff" stroke="#8c7750" stroke-width="1.5" />
+<rect x="176" y="193" width="8" height="22" rx="2" fill="#1f5f99" stroke="none" stroke-width="1.5" />
+<path d="M112,178 C92,170 72,176 66,192 C56,200 54,214 66,224 L76,280 L100,280 L94,226 L110,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M248,178 C268,170 288,176 294,192 C304,200 306,214 294,224 L284,280 L260,280 L266,226 L250,200 Z" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="108" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<circle cx="252" cy="180" r="15" fill="#f1e6cf" stroke="#8c7750" stroke-width="2" />
+<path d="M290,292 L290,240 M272,260 L290,238 L308,260" fill="none" stroke="#c81e2b" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="180" y="572" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">força de baixo para cima,</text>
+<text x="180" y="586" font-size="12" text-anchor="middle" font-weight="400" fill="#071426">uma metade sobe em relação à outra</text>
+</svg>

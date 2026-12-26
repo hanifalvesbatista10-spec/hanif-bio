@@ -39,3 +39,6 @@
 .st-table th { background: #eef2f7; color: var(--mb-navy, #071426); }
 .st-table tbody tr + tr td,
 .st-table thead + tbody tr td { border-top: 1px solid var(--mb-line, #e2e8ef); }
+.st-figure { margin: 4px 0 18px; }
+.st-figure img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; border: 1px solid var(--mb-line, #e2e8ef); border-radius: 12px; background: #fff; }
+.st-figure figcaption { max-width: 440px; margin: 8px auto 0; color: var(--mb-muted, #5b6b7f); font-size: 0.88rem; line-height: 1.45; text-align: center; }

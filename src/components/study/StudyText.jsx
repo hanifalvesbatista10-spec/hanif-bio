@@ -38,6 +38,14 @@ export default function StudyText({ blocks, idPrefix = "" }) {
         if (block.type === "hr") return <hr key={index} />;
         if (block.type === "quote") return <blockquote key={index}><Lines lines={block.lines} /></blockquote>;
         if (block.type === "list") return <List key={index} list={block} />;
+        if (block.type === "img") {
+          return (
+            <figure key={index} className="st-figure">
+              <img src={block.src} alt={block.alt} loading="lazy" />
+              {block.alt && <figcaption aria-hidden="true">{block.alt}</figcaption>}
+            </figure>
+          );
+        }
         if (block.type === "table") {
           return (
             <div key={index} className="st-table">
