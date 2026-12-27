@@ -54,6 +54,7 @@ export default function StudentStudyPage() {
   const [query, setQuery] = useState("");
   const [params, setParams] = useSearchParams();
   const openId = params.get("tema");
+  const category = params.get("categoria");
   const headRefs = useRef({});
 
   const load = () => {
@@ -94,10 +95,24 @@ export default function StudentStudyPage() {
     if (openId !== id) requestAnimationFrame(() => scrollTo(headRefs.current[id]));
   };
 
+  const allGroups = useMemo(() => groupTopics(data?.rows || []), [data]);
+  // categoria que não existe (endereço antigo ou digitado) vale como "todas"
+  const selected = allGroups.find((group) => group.key === category) || null;
+
   const groups = useMemo(() => {
     const term = searchKey(query);
-    return groupTopics((data?.rows || []).filter((topic) => !term || searchKey(`${topic.title} ${topic.category}`).includes(term)));
-  }, [data, query]);
+    return (selected ? [selected] : allGroups)
+      .map((group) => ({ ...group, topics: group.topics.filter((topic) => !term || searchKey(`${topic.title} ${topic.category}`).includes(term)) }))
+      .filter((group) => group.topics.length > 0);
+  }, [allGroups, selected, query]);
+
+  const chooseCategory = (key) => {
+    const next = new URLSearchParams(params);
+    if (key) next.set("categoria", key);
+    else next.delete("categoria");
+    next.delete("tema");
+    setParams(next, { replace: true });
+  };
 
   const trainNameFor = (topic) => (topic.practice_topic
     ? trainTopics.find((entry) => searchKey(entry.name) === searchKey(topic.practice_topic))?.name || ""
@@ -124,8 +139,21 @@ export default function StudentStudyPage() {
 
       {data?.rows.length > 0 && (
         <>
-          <input className="sg-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar tema" aria-label="Buscar tema" />
-          {groups.length === 0 && <p className="sg-empty">Nenhum tema com esse nome.</p>}
+          <div className="sg-filters">
+            <input className="sg-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar tema" aria-label="Buscar tema" />
+            <select className="sg-category" value={selected?.key || ""} onChange={(event) => chooseCategory(event.target.value)} aria-label="Categoria">
+              <option value="">Todas as categorias ({data.rows.length})</option>
+              {allGroups.map((group) => (
+                <option key={group.key} value={group.key}>{group.name} ({group.topics.length})</option>
+              ))}
+            </select>
+          </div>
+          {groups.length === 0 && (
+            <p className="sg-empty">
+              {selected ? "Nenhum tema com esse nome nesta categoria. " : "Nenhum tema com esse nome."}
+              {selected && <button type="button" className="sg-link" onClick={() => chooseCategory("")}>Buscar em todas</button>}
+            </p>
+          )}
           {groups.map((group) => (
             <section key={group.key} className="sg-group">
               <h2>{group.name}</h2>

@@ -1,15 +1,18 @@
 /* Aluno: Estudos Guiados (dentro da área de membros, usa os tokens --mb-*) */
-.sg-search {
-  width: 100%;
+.sg-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+.sg-search,
+.sg-category {
+  min-width: 0;
   min-height: 48px;
-  margin-bottom: 22px;
-  padding: 0 16px;
   border: 1px solid var(--mb-line);
   border-radius: 12px;
   background: var(--mb-surface);
   color: var(--mb-text);
   font: inherit;
 }
+/* lado a lado no computador; no celular cada um ocupa a linha inteira */
+.sg-search { flex: 2 1 240px; padding: 0 16px; }
+.sg-category { flex: 1 1 240px; padding: 0 12px; cursor: pointer; }
 
 .sg-group { margin-bottom: 26px; }
 .sg-group > h2 { margin: 0 0 10px; color: var(--mb-muted); font-size: 0.95rem; font-weight: 800; }
