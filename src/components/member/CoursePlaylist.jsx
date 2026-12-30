@@ -24,7 +24,7 @@ function PdfBadge() {
 
 // Menu do curso: módulos que abrem e fecham, contador de aulas concluídas e caixinha de conclusão em cada aula.
 // No celular vira uma gaveta ("Aulas") aberta por um botão; no computador fica fixo ao lado da aula.
-export default function CoursePlaylist({ groups, activeId, completed, progressAvailable, hold, open, onClose, onPick, onToggle }) {
+export default function CoursePlaylist({ groups, activeId, completed, progressAvailable, hold, open, onClose, onPick, onToggle, slides = {}, activeSlidesId = null, onPickSlides }) {
   const flat = useMemo(() => groups.flatMap((group) => group.lessons), [groups]);
   const total = flat.length;
   const done = flat.filter((lesson) => completed.has(lesson.id)).length;
@@ -33,7 +33,7 @@ export default function CoursePlaylist({ groups, activeId, completed, progressAv
 
   // módulos fechados pelo aluno; por padrão, com poucos módulos tudo aberto, com muitos só o da aula atual
   const moduleCount = groups.filter((group) => group.module).length;
-  const activeModuleId = flat.find((lesson) => lesson.id === activeId)?.module_id || null;
+  const activeModuleId = activeSlidesId || flat.find((lesson) => lesson.id === activeId)?.module_id || null;
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [touched, setTouched] = useState(() => new Set());
 
@@ -106,14 +106,27 @@ export default function CoursePlaylist({ groups, activeId, completed, progressAv
                 {group.module && (
                   <button type="button" className="mb-module-head" aria-expanded={expanded} aria-controls={listId} onClick={() => toggleModule(group)}>
                     <span className="mb-module-title">{group.module.title}</span>
-                    <span className="mb-module-count">{progressAvailable ? `${groupDone}/${group.lessons.length}` : group.lessons.length}</span>
+                    <span className="mb-module-count">{group.lessons.length === 0 ? "" : progressAvailable ? `${groupDone}/${group.lessons.length}` : group.lessons.length}</span>
                     <span className={`mb-module-chevron${expanded ? " is-open" : ""}`}><ChevronIcon /></span>
                   </button>
                 )}
                 {expanded && (
                   <ol id={listId}>
+                    {group.module && slides[group.module.id] && (
+                      <li className={`mb-lesson-row is-slides${activeSlidesId === group.module.id ? " is-active" : ""}`}>
+                        <span className="mb-slides-icon" aria-hidden="true">{icons.slides}</span>
+                        <button
+                          type="button"
+                          className={`mb-lesson${activeSlidesId === group.module.id ? " is-active" : ""}`}
+                          aria-current={activeSlidesId === group.module.id ? "true" : undefined}
+                          onClick={() => onPickSlides(group.module)}
+                        >
+                          <span className="mb-lesson-text"><strong>Slides do módulo</strong></span>
+                        </button>
+                      </li>
+                    )}
                     {group.lessons.map((lesson) => {
-                      const isActive = lesson.id === activeId;
+                      const isActive = !activeSlidesId && lesson.id === activeId;
                       const isDone = completed.has(lesson.id);
                       return (
                         <li key={lesson.id} className={`mb-lesson-row${isActive ? " is-active" : ""}`}>

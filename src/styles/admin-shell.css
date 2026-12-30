@@ -1029,6 +1029,11 @@ html.adm-scroll-lock body {
   font-size: 0.86rem;
 }
 
+.adm-hint.adm-slides-error {
+  color: var(--brand-red);
+  font-weight: 600;
+}
+
 .adm-lesson-list {
   display: grid;
   gap: 10px;

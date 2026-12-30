@@ -5,6 +5,7 @@ import GroupInvite from "../../components/member/GroupInvite";
 import { PdfLesson, YouTubePlayer } from "../../components/member/LessonPlayers";
 import LessonComments from "../../components/member/LessonComments";
 import { memberIcons as icons } from "../../components/member/MemberIcons";
+import ModuleSlides from "../../components/member/ModuleSlides";
 import MuxLessonPlayer from "../../components/member/MuxLessonPlayer";
 import { useAuth } from "../../contexts/AuthContext";
 import { supabase } from "../../services/supabase";
@@ -13,6 +14,7 @@ import { fetchMyMeetingPresence, markMeetingAttendance, presenceWindow } from ".
 import { fetchMyGroupLinks } from "../../services/groupLinks";
 import { fetchCompletedLessons, setLessonCompleted } from "../../services/progress";
 import { getR2DownloadUrl } from "../../services/r2";
+import { fetchModuleSlides } from "../../services/slides";
 import { meetingLive, meetingWindow } from "../../services/meeting";
 import "../../styles/member-area.css";
 
@@ -141,6 +143,8 @@ export default function CourseLessonsPage() {
   const [message, setMessage] = useState("");
   const [hold, setHold] = useState(null); // { in_hold, release_at, total_lessons, visible_lessons } (SQL 30)
   const [modules, setModules] = useState([]); // SQL 55
+  const [slides, setSlides] = useState({}); // { [moduleId]: link da Canva } (SQL 70)
+  const [slidesId, setSlidesId] = useState(null); // módulo cujos slides estão abertos no lugar da aula
   const [completed, setCompleted] = useState(() => new Set());
   const [progressAvailable, setProgressAvailable] = useState(false);
   const [progressError, setProgressError] = useState("");
@@ -164,6 +168,9 @@ export default function CourseLessonsPage() {
       if (productResult.data) setProduct(productResult.data);
       if (!holdResult.error && holdResult.data?.[0]?.in_hold) setHold(holdResult.data[0]);
       setModules(moduleList);
+      const { urls } = await fetchModuleSlides(moduleList.map((item) => item.id));
+      setSlides(urls);
+      setSlidesId(null);
       if (lessonsResult.error) {
         setMessage("Não foi possível carregar as aulas. Se você acabou de ganhar acesso, espere alguns minutos e recarregue a página.");
       } else {
@@ -172,6 +179,8 @@ export default function CourseLessonsPage() {
         const progress = await fetchCompletedLessons(data.map((lesson) => lesson.id));
         setCompleted(progress.ids);
         setProgressAvailable(progress.available);
+        // curso só com slides (nenhuma aula publicada ainda): abre os primeiros
+        if (data.length === 0) setSlidesId(moduleList.find((item) => urls[item.id])?.id || null);
         if (data.length > 0) {
           // abre a aula pedida; senão, a primeira que o aluno ainda não concluiu (onde ele parou)
           const inOrder = flattenGroups(groupByModule(data, moduleList));
@@ -183,16 +192,24 @@ export default function CourseLessonsPage() {
     });
   }, [productId, requestedLesson]);
 
-  const groups = useMemo(() => groupByModule(lessons, modules), [lessons, modules]);
+  const groups = useMemo(() => groupByModule(lessons, modules, { keepIds: slides }), [lessons, modules, slides]);
   const ordered = useMemo(() => flattenGroups(groups), [groups]);
   const activeIndex = ordered.findIndex((lesson) => lesson.id === activeLessonId);
   const activeLesson = ordered[activeIndex];
   const previous = ordered[activeIndex - 1];
   const following = ordered[activeIndex + 1];
   const activeDone = activeLesson ? completed.has(activeLesson.id) : false;
+  const slidesModule = modules.find((item) => item.id === slidesId && slides[item.id]);
 
   const pick = (lesson) => {
     setActiveLessonId(lesson.id);
+    setSlidesId(null);
+    setDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const pickSlides = (module) => {
+    setSlidesId(module.id);
     setDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -269,7 +286,7 @@ export default function CourseLessonsPage() {
         </div>
       ) : message ? (
         <div className="mb-alert is-error" role="alert">{message}</div>
-      ) : lessons.length === 0 ? (
+      ) : lessons.length === 0 && Object.keys(slides).length === 0 ? (
         product?.ebook_file_path ? null : (
         <div className="mb-empty">
           <span className="mb-empty-icon">{icons.play}</span>
@@ -280,7 +297,27 @@ export default function CourseLessonsPage() {
       ) : (
         <div className="mb-lessons">
           <div className="mb-player-col">
-            {activeLesson && (
+            {slidesModule ? (
+              <>
+                <ModuleSlides key={slidesModule.id} url={slides[slidesModule.id]} />
+                <div className="mb-lesson-head">
+                  <div>
+                    <small>Slides do módulo</small>
+                    <h2>{slidesModule.title}</h2>
+                  </div>
+                  {activeLesson && (
+                    <div className="mb-lesson-nav">
+                      <button type="button" className="mb-btn is-ghost is-small" onClick={() => pick(activeLesson)}>
+                        {icons.arrowLeft} Voltar para a aula
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <button type="button" className="mb-btn is-ghost mb-playlist-open" onClick={() => setDrawerOpen(true)}>
+                  Aulas do curso
+                </button>
+              </>
+            ) : activeLesson && (
               <>
                 {activeLesson.content_type === "pdf" ? (
                   <PdfLesson lesson={activeLesson} />
@@ -316,6 +353,12 @@ export default function CourseLessonsPage() {
                 </div>
                 {progressError && <div className="mb-alert is-error" role="alert">{progressError}</div>}
 
+                {slides[activeLesson.module_id] && (
+                  <button type="button" className="mb-btn is-ghost mb-slides-open" onClick={() => pickSlides({ id: activeLesson.module_id })}>
+                    {icons.slides} Slides deste módulo
+                  </button>
+                )}
+
                 <button type="button" className="mb-btn is-ghost mb-playlist-open" onClick={() => setDrawerOpen(true)}>
                   Aulas do curso{progressAvailable ? ` · ${completed.size} de ${ordered.length} concluídas` : ""}
                 </button>
@@ -344,6 +387,9 @@ export default function CourseLessonsPage() {
             onClose={() => setDrawerOpen(false)}
             onPick={pick}
             onToggle={toggleDone}
+            slides={slides}
+            activeSlidesId={slidesModule?.id || null}
+            onPickSlides={pickSlides}
           />
         </div>
       )}

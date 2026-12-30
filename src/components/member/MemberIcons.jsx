@@ -91,6 +91,12 @@ export const memberIcons = {
       <path d="M5 12h14M13 6l6 6-6 6" />
     </Icon>
   ),
+  slides: (
+    <Icon size={18}>
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5" />
+      <path d="M12 16v2.5M8.5 20.5l3.5-2 3.5 2" />
+    </Icon>
+  ),
   play: (
     <Icon size={16}>
       <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />

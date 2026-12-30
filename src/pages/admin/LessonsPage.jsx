@@ -6,6 +6,8 @@ import EbookDialog from "../../components/admin/EbookDialog";
 import { supabase } from "../../services/supabase";
 import { createMuxUpload, deleteMuxAsset, formatDuration, getMuxUploadState } from "../../services/mux";
 import { uploadFileToR2 } from "../../services/r2";
+import { fetchModuleSlides, saveModuleSlides } from "../../services/slides";
+import { parseSlidesLink } from "../../services/slidesLink";
 import { dropUploads, enqueueUpload, getUploads, getUploadsVersion, isUploadActive, subscribeUploads, updateUpload } from "../../services/uploadQueue";
 import { youtubeId } from "../../services/video";
 import { byOrder, fetchLessonsAndLinks, fetchModules, groupByModule, lessonsForProduct, productIdsOfLesson } from "../../services/lessons";
@@ -380,8 +382,10 @@ function BulkCourseDialog({ courses, count, saving, onConfirm, onClose }) {
 }
 
 // Janela para criar ou renomear um módulo.
-function ModuleDialog({ module, saving, onSave, onClose }) {
+function ModuleDialog({ module, slidesUrl, slidesAvailable, saving, onSave, onClose }) {
   const [title, setTitle] = useState(module?.title || "");
+  const [link, setLink] = useState(slidesUrl || "");
+  const slides = parseSlidesLink(link);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -400,7 +404,7 @@ function ModuleDialog({ module, saving, onSave, onClose }) {
 
   const submit = (event) => {
     event.preventDefault();
-    if (title.trim()) onSave(title.trim());
+    if (title.trim() && !slides.error) onSave(title.trim(), slides.url);
   };
 
   return (
@@ -408,7 +412,7 @@ function ModuleDialog({ module, saving, onSave, onClose }) {
       <div className="adm-dialog" role="dialog" aria-modal="true" aria-labelledby="module-title">
         <form onSubmit={submit}>
           <header className="adm-dialog-head">
-            <h3 id="module-title">{module ? "Renomear módulo" : "Novo módulo"}</h3>
+            <h3 id="module-title">{module ? "Editar módulo" : "Novo módulo"}</h3>
             <button type="button" className="adm-icon-button" aria-label="Fechar" onClick={onClose} disabled={saving}>{icons.close}</button>
           </header>
           <div className="adm-dialog-body">
@@ -417,10 +421,25 @@ function ModuleDialog({ module, saving, onSave, onClose }) {
               <input ref={inputRef} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Emergências Clínicas" maxLength={120} required disabled={saving} />
             </label>
             <p className="adm-hint">O módulo agrupa aulas no menu do aluno, com contador de aulas concluídas.</p>
+            {slidesAvailable && (
+              <>
+                <label>
+                  Slides do módulo na Canva (opcional)
+                  <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Cole o link de Compartilhar → Incorporar" aria-invalid={Boolean(slides.error)} disabled={saving} />
+                </label>
+                {slides.error ? (
+                  <p className="adm-hint adm-slides-error" role="alert">{slides.error}</p>
+                ) : slides.url ? (
+                  <p className="adm-hint"><a href={slides.url} target="_blank" rel="noreferrer">Abrir para conferir</a>. Quem tiver este link consegue ver a apresentação; evite imagem que identifique paciente.</p>
+                ) : (
+                  <p className="adm-hint">Na Canva: Compartilhar → Incorporar. O aluno vê os slides dentro do módulo.</p>
+                )}
+              </>
+            )}
           </div>
           <footer className="adm-dialog-foot">
             <button type="button" className="admin-button adm-ghost" onClick={onClose} disabled={saving}>Cancelar</button>
-            <button type="submit" className="admin-button primary" disabled={saving || !title.trim()}>{saving ? "Salvando..." : module ? "Salvar" : "Criar módulo"}</button>
+            <button type="submit" className="admin-button primary" disabled={saving || !title.trim() || Boolean(slides.error)}>{saving ? "Salvando..." : module ? "Salvar" : "Criar módulo"}</button>
           </footer>
         </form>
       </div>
@@ -504,6 +523,7 @@ export default function LessonsPage() {
   const [holdAvailable, setHoldAvailable] = useState(false);
   const [modules, setModules] = useState([]);
   const [modulesAvailable, setModulesAvailable] = useState(false);
+  const [slides, setSlides] = useState({ urls: {}, available: false }); // slides por módulo (SQL 70)
   const [moduleEditing, setModuleEditing] = useState(null); // null fechado, {} novo, módulo para renomear ({ moveIds } = novo com as aulas selecionadas)
   const [selected, setSelected] = useState(() => new Set()); // aulas marcadas para ações em lote
   const [courseDialog, setCourseDialog] = useState(false);
@@ -530,11 +550,13 @@ export default function LessonsPage() {
   };
 
   const load = useCallback(async () => {
-    const [productsResult, lessonData, moduleData] = await Promise.all([
+    const [productsResult, lessonData, moduleData, slidesData] = await Promise.all([
       supabase.from("products").select("id,title,ebook_file_path,ebook_file_name").order("title", { ascending: true }),
       fetchLessonsAndLinks(),
       fetchModules(),
+      fetchModuleSlides(),
     ]);
+    setSlides(slidesData);
     setModules(moduleData.modules);
     setModulesAvailable(moduleData.available && Boolean(lessonData.modulesAvailable));
 
@@ -1174,7 +1196,7 @@ export default function LessonsPage() {
   };
 
   // ---------------- módulos
-  const saveModule = async (title) => {
+  const saveModule = async (title, slidesUrl) => {
     setSaving(true);
     const editingModule = moduleEditing?.id ? moduleEditing : null;
     const result = editingModule
@@ -1187,13 +1209,21 @@ export default function LessonsPage() {
     setSaving(false);
     if (result.error) return notify("error", `Não foi possível salvar o módulo: ${result.error.message}`);
     setModules((current) => (editingModule ? current.map((item) => (item.id === result.data.id ? result.data : item)) : [...current, result.data]));
+    // o módulo já está salvo; se só o link falhar, avisa sem perder o resto
+    let slidesError = null;
+    if (slides.available && slidesUrl !== (slides.urls[result.data.id] || "")) {
+      slidesError = await saveModuleSlides(result.data.id, slidesUrl);
+      if (!slidesError) setSlides((current) => ({ ...current, urls: { ...current.urls, [result.data.id]: slidesUrl } }));
+    }
     const toMove = moduleEditing?.moveIds || null;
     setModuleEditing(null);
     if (toMove && !editingModule) {
       await moveIds(toMove, result.data.id, null, title);
+      if (slidesError) notify("error", `Módulo criado, mas o link dos slides não foi salvo: ${slidesError.message}`);
       return;
     }
-    notify("success", editingModule ? "Módulo renomeado." : `Módulo “${title}” criado. Marque as aulas e use “Mover para o módulo…”, ou arraste as aulas para dentro dele.`);
+    if (slidesError) return notify("error", `Módulo salvo, mas o link dos slides não: ${slidesError.message}`);
+    notify("success", editingModule ? "Módulo salvo." : `Módulo “${title}” criado. Marque as aulas e use “Mover para o módulo…”, ou arraste as aulas para dentro dele.`);
   };
 
   const moveModule = async (item, direction) => {
@@ -1331,7 +1361,7 @@ export default function LessonsPage() {
               </label>
               <div>
                 <strong>{group.module.title}</strong>
-                <small>{group.lessons.length} aula{group.lessons.length === 1 ? "" : "s"}</small>
+                <small>{group.lessons.length} aula{group.lessons.length === 1 ? "" : "s"}{slides.urls[group.module.id] ? " · com slides" : ""}</small>
               </div>
               <div className="adm-module-actions">
                 <div className="adm-lesson-move">
@@ -1340,7 +1370,7 @@ export default function LessonsPage() {
                 </div>
                 <RowActions
                   label={`Ações do módulo ${group.module.title}`}
-                  primary={{ label: "Renomear", onClick: () => setModuleEditing(group.module) }}
+                  primary={{ label: slides.available ? "Nome e slides" : "Renomear", onClick: () => setModuleEditing(group.module) }}
                   items={[
                     { label: "Ordenar aulas pelo número do título", onClick: () => sortByTitleNumber(group.module.id) },
                     { label: "Excluir módulo", danger: true, disabled: busyId === group.module.id, onClick: () => removeModule(group.module) },
@@ -1541,7 +1571,7 @@ export default function LessonsPage() {
           onClose={() => setCourseDialog(false)}
         />
       )}
-      {moduleEditing && <ModuleDialog key={moduleEditing.id || "novo"} module={moduleEditing.id ? moduleEditing : null} saving={saving} onSave={saveModule} onClose={() => setModuleEditing(null)} />}
+      {moduleEditing && <ModuleDialog key={moduleEditing.id || "novo"} module={moduleEditing.id ? moduleEditing : null} slidesUrl={slides.urls[moduleEditing.id]} slidesAvailable={slides.available} saving={saving} onSave={saveModule} onClose={() => setModuleEditing(null)} />}
       {reusing && <ReuseDialog product={product} candidates={candidates} saving={saving} onAdd={addExisting} onClose={() => setReusing(false)} />}
     </section>
   );

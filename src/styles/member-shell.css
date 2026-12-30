@@ -2075,6 +2075,89 @@ a.mb-tabs-btn {
   letter-spacing: 0.06em;
 }
 
+/* ---------- Slides do módulo (Canva) ---------- */
+.mb-slides-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 2px;
+  color: var(--mb-red);
+}
+
+.mb-slides {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 10px;
+}
+
+.mb-slides-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mb-slides-hint {
+  margin: 0;
+  color: var(--mb-muted);
+  font-size: 0.85rem;
+}
+
+.mb-slides-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #071426;
+  box-shadow: 0 10px 30px rgba(7, 20, 38, 0.18);
+}
+
+.mb-slides-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.mb-slides.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 12px;
+  background: #071426;
+}
+
+/* "Vire o celular" só faz sentido ampliado, em tela de toque e em pé */
+.mb-slides.is-expanded .mb-slides-hint {
+  visibility: hidden;
+  color: #fff;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  .mb-slides.is-expanded .mb-slides-hint {
+    visibility: visible;
+  }
+}
+
+.mb-slides.is-expanded .mb-btn {
+  border-color: #fff;
+  background: #fff;
+}
+
+.mb-slides.is-expanded .mb-slides-frame {
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mb-slides-open {
+  margin-top: 16px;
+}
+
 .mb-done-btn.is-done {
   border-color: #1f7a46;
   background: #1f7a46;

@@ -89,8 +89,9 @@ export async function fetchProductModules(productId) {
 }
 
 // Agrupa as aulas de um curso por módulo, na ordem de exibição: primeiro as aulas sem módulo (sem cabeçalho), depois cada módulo
-// na sua ordem. Módulo sem aulas só aparece quando `keepEmpty` (painel); o aluno não vê módulo vazio.
-export function groupByModule(lessons, modules, { keepEmpty = false } = {}) {
+// na sua ordem. Módulo sem aulas só aparece quando `keepEmpty` (painel); o aluno não vê módulo vazio, a não ser que ele
+// tenha slides (`keepIds`: { [moduleId]: ... }).
+export function groupByModule(lessons, modules, { keepEmpty = false, keepIds = {} } = {}) {
   const sortedModules = modules.slice().sort(byOrder);
   const known = new Set(sortedModules.map((item) => item.id));
   const sorted = lessons.slice().sort(byOrder);
@@ -99,7 +100,7 @@ export function groupByModule(lessons, modules, { keepEmpty = false } = {}) {
   if (loose.length) groups.push({ module: null, lessons: loose });
   for (const item of sortedModules) {
     const inside = sorted.filter((lesson) => lesson.module_id === item.id);
-    if (inside.length || keepEmpty) groups.push({ module: item, lessons: inside });
+    if (inside.length || keepEmpty || keepIds[item.id]) groups.push({ module: item, lessons: inside });
   }
   return groups;
 }
